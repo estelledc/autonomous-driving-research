@@ -1,0 +1,69 @@
+{
+  "scope": "aggregate arithmetic only; mileage checked within rounding interval; CI copied, not recomputed",
+  "data_end": "2026-03",
+  "benchmark_year": 2022,
+  "miles_millions": 220.613,
+  "county_sum_millions": 220.613,
+  "results": [
+    {
+      "comparison": "Any Airbag Deployment",
+      "count": 66,
+      "rate_per_million": 0.29916653059968235,
+      "rate_from_rounded_miles": 0.2991664135839683,
+      "benchmark_rate": 1.6832948452580796,
+      "reduction_percent": 82.22732449740172,
+      "published_rate_ratio_ci_95": [
+        0.13229937507772405,
+        0.23347383352224388
+      ]
+    },
+    {
+      "comparison": "Any-injury-reported (non-Dynamic)",
+      "count": 156,
+      "rate_per_million": 0.7071208905083401,
+      "rate_from_rounded_miles": 0.7071206139257433,
+      "benchmark_rate": 3.1355507429291274,
+      "reduction_percent": 77.44827150053482,
+      "published_rate_ratio_ci_95": [
+        0.18695139833689806,
+        0.26956209590570324
+      ]
+    },
+    {
+      "comparison": "Any-injury-reported",
+      "count": 156,
+      "rate_per_million": 0.70712089050834,
+      "rate_from_rounded_miles": 0.7071206139257433,
+      "benchmark_rate": 3.9136503039930455,
+      "reduction_percent": 81.93193475188946,
+      "published_rate_ratio_ci_95": [
+        0.14978989139584725,
+        0.21595659062690858
+      ]
+    },
+    {
+      "comparison": "Any-injury-reported (Observed, Dynamic)",
+      "count": 156,
+      "rate_per_million": 0.7071208905083403,
+      "rate_from_rounded_miles": 0.7071206139257433,
+      "benchmark_rate": 2.6745985036323003,
+      "reduction_percent": 73.56160599252493,
+      "published_rate_ratio_ci_95": [
+        0.21916182718646213,
+        0.31603487757893
+      ]
+    },
+    {
+      "comparison": "Suspected Serious Injury+",
+      "count": 3,
+      "rate_per_million": 0.013598478663621925,
+      "rate_from_rounded_miles": 0.013598473344725833,
+      "benchmark_rate": 0.2284886197486936,
+      "reduction_percent": 94.04850942748115,
+      "published_rate_ratio_ci_95": [
+        0.009401122525794246,
+        0.19337453240500324
+      ]
+    }
+  ]
+}
