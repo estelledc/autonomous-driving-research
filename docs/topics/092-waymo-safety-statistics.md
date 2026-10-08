@@ -1,10 +1,6 @@
 # 自动驾驶 092：Waymo 的“事故率下降”，究竟怎样读？
 
-> [第 10 章 · 产品与综合判断](../course/10.md) · 本章第 2 / 10 篇
->
-> 这篇要弄清：对齐事故率及比较基准。[术语速查](../start/glossary.md) · [数学准备](../start/math.md)
-
-> 整理日期：2026-09-19。研究公开统计及其解释，本轮只复核公开汇总表算术，不下载驾驶训练数据、不做车辆实验。前置：[071 碰撞指标](071-collision-metrics.md)、[079 安全论证](079-safety-case.md)、[091 产品角色](091-product-roles.md)。
+> 整理日期：2026-09-19，2026-09-22 按场景重读并重跑审计脚本。研究公开统计及其解释，本轮只复核公开汇总表算术，不下载驾驶训练数据、不做车辆实验。相关解释：[071 碰撞指标](071-collision-metrics.md)、[079 安全论证](079-safety-case.md)、[091 产品角色](091-product-roles.md)。
 
 **公开数据支持特定运行范围与比较基准下，Waymo 的若干伤害事故涉事率较低。它不证明所有道路同样安全，也不能直接与其他厂商未对齐的事故数字排名。**
 
@@ -41,6 +37,8 @@ CSV1 有县、区域和汇总层次，不能全部相加。本轮脚本只加互
 官网说明比较包括涉事碰撞，不以谁负事故责任筛除。[1] 因而“Waymo 涉及此类事故的率”不等于“Waymo 被认定有责的事故率”。事故、涉事车辆和伤者人数也不是同一个统计单位，报告中的单位必须与车辆里程分母一致。
 
 这些类别可能重叠。一个有伤害且有气囊展开的事件可能出现在两个口径中，不能把它们相加，制造一个更大的“事故总数”。
+
+这里可以请 Agent 画一个集合例子：某次碰撞同时有人受伤且有气囊展开，它属于两类结果，但仍是同一个事件。把两类记录数直接相加就会重复。再将读取日期与数据截止日期并排，便能保留这批结果的时间边界；重新打开网页，不会让截至 2026-03 的里程自动变成截至今天。统计解释与数据更新应各有证据。
 
 ## 第三步：复算率与相对变化
 
@@ -116,7 +114,7 @@ Waymo 在自己的数据页提供里程及人类基准，补充了单纯监管�
 
 这是一份回顾性比较，不是把同一批行程随机分给两个驾驶系统的试验。长期累计证据有价值，但还需要结合版本、场景分析和安全论证，才能支持更具体的部署判断。
 
-<details markdown="1">
+<details>
 <summary>可选自检：看到“94% 更少”，先问哪三个问题？</summary>
 
 **少的是什么？** 固定伤害、气囊等事件类别，区分涉事、有责及人数。
@@ -133,11 +131,6 @@ Waymo 在自己的数据页提供里程及人类基准，补充了单纯监管�
 
 - **[1]** [Waymo Safety Impact](https://waymo.com/safety/impact/)。2026-09-19 核读数据截止、RO、事件展示与比较说明；运营方披露，不是独立事故审计。
 - **[2]** [CSV1：截至 2026-03 的 RO 里程](https://storage.googleapis.com/waymo-uploads/files/documents/safety/safety-impact-data/CSV1%20-%20RO%20Miles%20per%20Location%20202009-202603-2022benchmark.csv)。本轮重新获取公开汇总表，复算互不重叠县级里程之和。
-- **[3]** [CSV3：事故计数与基准比较](https://storage.googleapis.com/waymo-uploads/files/documents/safety/safety-impact-data/CSV3%20-%20Collision%20Counts%20and%20Comparison%20to%20Benchmarks%20202009-202603-2022benchmark.csv)。本轮重新读取指定五行并运行既有算术脚本，退出 0；未获取逐事故文件、未重建人类基准，区间为公布值。
+- **[3]** [CSV3：事故计数与基准比较](https://storage.googleapis.com/waymo-uploads/files/documents/safety/safety-impact-data/CSV3%20-%20Collision%20Counts%20and%20Comparison%20to%20Benchmarks%20202009-202603-2022benchmark.csv)。2026-09-22 重新获取（HTTP 200）指定五行并重跑既有算术脚本，退出 0：复算率 0.7071/0.2992/0.0136、降幅 81.93%/82.23%/94.05% 及 CSV3 三基准 77.45%/81.93%/73.56% 均与公布值一致；严重伤害行率比区间 [0.009401, 0.193375] 转为降幅约 80.66%–99.06%。未获取逐事故文件、未重建人类基准，区间为公布值。
 - **[4]** [NHTSA：SGO Crash Reporting，Data and Limitations](https://www.nhtsa.gov/laws-regulations/standing-general-order-crash-reporting)。核读上报条件差异、遥测、缺失、重复及暴露量限制；不作法律建议。
 - 既有研究过程见[研究底稿第 02 项](../research/notes.md)。道路混合例子为自主教学假设；HTML 仅结构校验，未完成浏览器视觉验收。
-
-
----
-
-[回到第 10 章](../course/10.md) · [继续阅读 093](093-tesla-supervision-statistics.md)

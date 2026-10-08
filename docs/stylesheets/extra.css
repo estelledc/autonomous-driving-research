@@ -58,4 +58,6 @@
 }
 @media (max-width: 44.984375em) {
   .md-search__form { border: none; }
+  .md-typeset .highlight,
+  .md-typeset .md-typeset__scrollwrap { margin-inline: 0; }
 }

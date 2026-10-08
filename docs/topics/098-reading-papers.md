@@ -1,10 +1,6 @@
 # 自动驾驶 098：怎样从论文总图读到一个有边界的结论？
 
-> [第 10 章 · 产品与综合判断](../course/10.md) · 本章第 8 / 10 篇
->
-> 这篇要弄清：从总图读到有限结论。[术语速查](../start/glossary.md) · [数学准备](../start/math.md)
-
-> 整理日期：2026-09-19。复用已核读论文与固定版本源码，整理阅读方法，不安排复现实验。前置：[065 UniAD](065-uniad.md)、[077 nuPlan](077-nuplan.md)、[078 Bench2Drive](078-bench2drive.md)。
+> 整理日期：2026-09-19，2026-09-22 按场景重读并重核原表与固定版本源码。复用已核读论文与固定版本源码，整理阅读方法，不安排复现实验。相关解释：[065 UniAD](065-uniad.md)、[077 nuPlan](077-nuplan.md)、[078 Bench2Drive](078-bench2drive.md)。
 
 **读论文的目标，是说明它改了系统哪一段、在什么条件下得到什么结果，以及结果不能支持什么。总图帮助追踪信息，实验协议决定结果的含义。**
 
@@ -12,7 +8,7 @@
 
 ## 第一遍：建立问题、输入与输出的对应关系
 
-阅读摘要和任务定义后，先用自己的话写三句：它要解决什么问题，模型在推理时实际获得什么，最终交给下游什么。
+摘要与任务定义应先回答三件事：解决什么问题，模型在推理时实际获得什么，最终交给下游什么。下面把这些信息与驾驶任务接起来，读者无需先写摘要。
 
 | 要找的信息 | 在自动驾驶中为什么关键 |
 |---|---|
@@ -39,6 +35,8 @@ UniAD的原图和对应解释见第065篇。[1] 在这个案例里，对象、�
 - 依赖配置或状态的可选分支。
 
 如果暂时分不清，就把它列成待核对点，不要先用“完全端到端”替代具体描述。网络连通、联合训练、参数全部更新与整车闭环，是不同命题。
+
+这里可以和 Agent 沿同一根箭头具体追问：它传的是对象特征、预测坐标，还是参考真值？若真值只进入损失，属于监督；若当前推理必须读取真实未来，任务条件就改变了。再核对参数是否冻结、优化器是否更新，才能说明联合训练范围。这些答案应落到固定版本的方法段或代码位置；Agent 对图的合理猜测，还不能替原文填上不存在的输入。
 
 ## 第三遍：先读实验协议，再读最高分
 
@@ -108,7 +106,7 @@ Bench2Drive固定版本的能力脚本在找不到路线记录时将其加入缺
 
 这已经是一条有效学习成果，无需立即训练模型才能写下。但“资料已整理”“读懂论证”和“独立复现”仍是三种不同状态，本任务只推进第一项并提供理解入口。
 
-<details markdown="1">
+<details>
 <summary>可选自检：看到总分提升，为什么还没有读完？</summary>
 
 **多改三个因素、总分涨5分，可以都归功于新模块吗？** 不能，需要更可比的消融来区分来源。
@@ -124,11 +122,6 @@ Bench2Drive固定版本的能力脚本在找不到路线记录时将其加入缺
 ## 来源与读取范围
 
 - **[1]** [UniAD论文v2](https://arxiv.org/pdf/2212.10156v2)；[已有本地原件](https://arxiv.org/pdf/2212.10156v2)。复用第065篇已核读的方法与原表，本轮重新视觉核对Table 10；未重新全文精读或复现模型。
-- **[2]** [nuPlan固定版本IDM观测配置](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/config/simulation/observation/idm_agents_observation.yaml)。本轮读取官方raw正文，核对回放类别；完整状态链见第077篇，不把单份配置当作所有运行设置。
-- **[3]** [Bench2Drive固定版本能力统计](https://github.com/Thinklab-SJTU/Bench2Drive/blob/7ec25d1c9f7522d923ce5f3420986cef1cb2d956/tools/ability_benchmark.py)。本轮重新核读缺失记录、计数与均值实现；没有运行CARLA或评判具体榜单。
+- **[2]** [nuPlan固定版本IDM观测配置](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/config/simulation/observation/idm_agents_observation.yaml)。2026-09-22 重新读取官方 raw（HTTP 200），核对 open_loop_detections_types 含 PEDESTRIAN/BARRIER/CZONE_SIGN/TRAFFIC_CONE/GENERIC_OBJECT、target_velocity=10、radius=100 等；完整状态链见第077篇，不把单份配置当作所有运行设置。
+- **[3]** [Bench2Drive固定版本能力统计](https://github.com/Thinklab-SJTU/Bench2Drive/blob/7ec25d1c9f7522d923ce5f3420986cef1cb2d956/tools/ability_benchmark.py)。2026-09-22 重新读取官方 raw（HTTP 200），核对 route_record 为 None 时加入 crash_route_list 并 continue、Ability_Statistic 记 [success,total]、mean 为各能力组比值的等权平均；没有运行 CARLA 或评判具体榜单。
 - 阅读流程、80/85分对照和记录缺失上下界为自主教学分析；原表百分比为算术核对。HTML仅结构校验，未完成浏览器视觉验收。
-
-
----
-
-[回到第 10 章](../course/10.md) · [继续阅读 099](099-checking-news.md)
