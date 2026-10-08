@@ -6,6 +6,8 @@
 
 **本次增补：** 2026-10-06，补齐十二章中的计算、接口与证据解释，配上三条完整算例；Agent 的计算、反例推演和原图对读直接穿插在相关正文中。
 
+**基础增补：** 2026-10-08，加入[六个业务场景基础课](../foundations/business/index.md)。从前车制动、左转定位、行人跟踪、模型训练、车辆汇入和上线评测，把单位、矩阵、估计、梯度和统计接到具体输入输出。希望基础更牢，可以先读这一组，再沿本书主线往下走。
+
 这本书写给刚进入自动驾驶领域、愿意把问题弄明白的读者。你不必已经学过机器人学，也不必先安装模拟器。我们从一辆车的一次出发讲起，逐步认识它怎样感知环境、估计位置、理解其他人的动作、选择自己的走法，以及怎样从数据中学习。
 
 AI 会陪你走这段路。它可以在一幅图旁边多讲几句，可以把公式中的符号换成具体数字，也可以沿你感兴趣的问题继续追问。本书同时保留一条稳定主线，让每次对话都有地方落脚。
@@ -254,6 +256,8 @@ J = (x1−1)² + (x2−x1−1)² + (x2−2.2)²
 
 **继续查阅：** [018 坐标](../topics/018-coordinate-frames.md)、[034 卡尔曼滤波](../topics/034-kalman-filter.md)、[035 因子图](../topics/035-factor-graph.md)、[036 SLAM](../topics/036-visual-slam.md)。局部与全局参考的具体约定见 [ROS REP 105](https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst)。
 
+想把位置变换再算完整，可以读[左转后的障碍物定位](../foundations/business/02-coordinates.md)：同一个点从车体到地图，再返回车体，并随着自车运动重新表达。
+
 <a id="chapter-04"></a>
 ## 第四章　把世界变成可用的信息：感知与表示
 
@@ -319,6 +323,8 @@ BEV 主要说组织视角，占用主要说表达内容。二者可以组合，�
 我们已有了对“现在”的描述。不过旁车和行人不会静止等待。车接下来需要考虑它们的未来。
 
 **继续查阅：** [023 跟踪](../topics/023-tracking.md)、[026 BEV](../topics/026-bev.md)、[028 占用](../topics/028-occupancy.md)、[030 感知评价](../topics/030-perception-evaluation.md)。
+
+跟踪里的方差和概率还不够直观时，展开[行人检测抖动](../foundations/business/03-estimation.md)，沿同一个人的新旧位置算一次更新，再看检测比例为什么要换分母。
 
 <a id="chapter-05"></a>
 ## 第五章　别人接下来会怎么走：预测与交互
@@ -452,6 +458,8 @@ x_dot = v cos(ψ)     y_dot = v sin(ψ)
 
 **继续查阅：** [051 行为规划](../topics/051-behavior-planning.md)、[052 搜索](../topics/052-search-planning.md)、[053 采样](../topics/053-sampling-planning.md)、[054 优化](../topics/054-optimization-planning.md)、[057 车辆模型](../topics/057-vehicle-models.md)。
 
+接[车辆汇入的完整选择过程](../foundations/business/05-merging.md)，把多个未来、平均代价和允许执行的轨迹放进同一张表，查看只改变让行概率会发生什么。
+
 <a id="chapter-07"></a>
 ## 第七章　让计划真正发生：控制与实时反馈
 
@@ -504,6 +512,8 @@ PID 在比例项之外增加误差积分和误差变化率。积分可补某些�
 车终于按计划汇入主路。至此，我们主要在讨论一种系统怎样工作。下一部分要进一步问：这些模型和规则是怎样得到的？哪些可以从数据里学？
 
 **继续查阅：** [058 轨迹跟踪](../topics/058-trajectory-tracking.md)、[059 MPC](../topics/059-model-predictive-control.md)、[060 可执行与舒适](../topics/060-comfort-feasibility.md)、[086 车端推理](../topics/086-onboard-inference.md)、[087 实时延迟](../topics/087-realtime-latency.md)。
+
+沿[前车停下后的制动过程](../foundations/business/01-braking.md)，可以从每半秒的速度算到停车距离，再接目标与实际速度之间的反馈。这里补的是变化率、累积和结果年龄。
 
 <a id="chapter-08"></a>
 ## 第八章　从数据中学会驾驶：样本、目标和参数
@@ -597,6 +607,8 @@ PID 在比例项之外增加误差积分和误差变化率。积分可补某些�
 原矩阵仍参与计算，其他层与动作头也可能训练。推理能否合并增量、适配哪些层、用多大秩、怎样初始化，均要看当前方法。冻结、大模型、微调和端到端可以同时出现，但分别描述不同条件。
 
 **继续查阅：** [061 模仿学习](../topics/061-imitation-learning.md)、[062 分布偏移](../topics/062-policy-distribution-shift.md)、[063 强化学习](../topics/063-reinforcement-learning.md)、[081 数据循环](../topics/081-data-loop.md)、[083 标注](../topics/083-labeling.md)、[084 切分](../topics/084-data-splits.md)。基础更新机制可对照 [Google 梯度下降课程](https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent)。
+
+需要更小的一步时，先读[单参数制动模型的一次更新](../foundations/business/04-training.md)：两条示范如何组成损失，梯度为何让同一权重增大，再返回本章的完整网络。
 
 <a id="chapter-09"></a>
 ## 第九章　端到端之后，问题去了哪里：模型内部的分工
@@ -810,6 +822,8 @@ A 代入 p_hat=0.6、n=100，得到 C≈0.5963、H≈0.0943。区间计算的模
 读到这里，你已经有了打开论文的几个支点：理解问题、追踪机制、还原评价、限制结论。现在我们实际用一次。
 
 **继续查阅：** [003 评测循环](../topics/003-evaluation-loops.md)、[071 碰撞](../topics/071-collision-metrics.md)、[073 进度](../topics/073-progress-efficiency.md)、[074 舒适](../topics/074-comfort-metrics.md)、[075 场景覆盖](../topics/075-scenario-coverage.md)、[076 仿真保真](../topics/076-simulation-fidelity.md)、[078 Bench2Drive](../topics/078-bench2drive.md)。
+
+想在发布任务里再看一次这些区别，可以展开[新模型要上线，哪些成绩算数](../foundations/business/06-release.md)。同样的一千个场景，总完成率提高，雨夜组却退步；推理更快，整条链的结果也可能更旧。
 
 <a id="chapter-11"></a>
 ## 第十一章　一起打开一篇论文：从 UniAD 的一张表开始

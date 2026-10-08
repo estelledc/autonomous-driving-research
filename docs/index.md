@@ -7,6 +7,25 @@
 [从主书第一章开始](book/index.md#chapter-01){ .md-button .md-button--primary }
 [查看八阶段阅读路线](start/reading-route.md){ .md-button }
 
+[在业务场景里补牢基础](foundations/business/index.md){ .md-button }
+
+## 新增：六个业务场景基础课
+
+前车停下，观测已经旧了两百毫秒，车会多走多少？左转之后，同一个障碍物怎样从车体坐标传到地图？模型成绩提高，雨夜表现为什么仍可能退步？
+
+从公开工程的任务和接口出发，逐步展开单位、运动、矩阵、估计、梯度和统计。每篇都给完整算例，并接回主书对应章节。希望基础更牢，可以先顺着这一组读。
+
+| 业务场景 | 在场景里补的基础 |
+|---|---|
+| [前车停下，什么时候开始刹](foundations/business/01-braking.md) | 单位、变化率、累积、反馈 |
+| [左转后，障碍物在哪一侧](foundations/business/02-coordinates.md) | 向量、旋转矩阵、逆变换、张量 |
+| [行人检测抖动，该信哪一次](foundations/business/03-estimation.md) | 方差、加权估计、条件概率 |
+| [让模型学会制动，参数怎样变](foundations/business/04-training.md) | 特征、归一化、损失、梯度 |
+| [准备汇入，旁车会不会让](foundations/business/05-merging.md) | 多个未来、期望、约束、轨迹选择 |
+| [新模型要上线，哪些成绩算数](foundations/business/06-release.md) | 数据独立性、分组统计、开闭环、时延 |
+
+场景机制对应 Autoware、ROS、PyTorch、nuScenes、nuPlan 与 CARLA 的[公开来源](references/business-foundations.md)；算例数字为教学设定，不是道路实测或产品参数。
+
 ## 按眼前的问题进入
 
 | 想读什么 | 从哪里开始 |
@@ -31,6 +50,6 @@
 
 ## 本次更新与来源范围
 
-网站更新于 **2026-10-08**，同步主书、三份算例、八篇简短概览、100 篇专题，以及基础和论文导读的最新正文。新增论文图表和来源记录见[基础与研究来源](references/foundations-frontiers.md)、[计算与接口来源](references/calculations.md)。
+网站更新于 **2026-10-08**，本轮新增六个业务场景基础课，并接入主书、八阶段路线与导航。此前同步的三份算例、八篇简短概览、100 篇专题及论文导读继续可用。来源范围见[业务场景基础来源](references/business-foundations.md)、[基础与研究来源](references/foundations-frontiers.md)、[计算与接口来源](references/calculations.md)。
 
 各篇保留原有日期、固定论文版本、作者结果与教学推演的区别。网站发布没有新增模型训练、仿真或实车验证；这套材料尚未经过零基础读者完整试读，阅读材料的准备也不代表学习者已经掌握。

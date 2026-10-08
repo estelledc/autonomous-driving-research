@@ -1,5 +1,5 @@
 site_name: 自动驾驶入门
-site_description: 面向零基础中文读者，用十二章主书、完整算例和原图导读理解自动驾驶
+site_description: 面向零基础中文读者，在驾驶业务场景中补牢基础，沿十二章主书、完整算例和原图导读理解自动驾驶
 site_url: https://estelledc.github.io/autonomous-driving-research/
 repo_url: https://github.com/estelledc/autonomous-driving-research
 repo_name: estelledc/autonomous-driving-research
@@ -43,6 +43,14 @@ nav:
   - 顺序阅读:
       - 十二章主书: book/index.md
       - 八阶段阅读路线: start/reading-route.md
+  - 业务场景基础:
+      - 六个场景与阅读顺序: foundations/business/index.md
+      - 1 前车制动：单位与变化率: foundations/business/01-braking.md
+      - 2 左转定位：坐标与张量: foundations/business/02-coordinates.md
+      - 3 行人跟踪：估计与概率: foundations/business/03-estimation.md
+      - 4 制动模型：损失与梯度: foundations/business/04-training.md
+      - 5 车辆汇入：未来与约束: foundations/business/05-merging.md
+      - 6 发布评测：数据与时延: foundations/business/06-release.md
   - 完整算例:
       - 从观测到控制: examples/observation-to-control.md
       - 九参数网络训练: examples/neural-network-training.md
@@ -198,6 +206,7 @@ nav:
           - "099 技术新闻：演示、性能与开放状态核查": topics/099-checking-news.md
           - "100 领域总图：三个场景连接全部知识": topics/100-domain-map.md
   - 关于与来源:
+      - 业务场景基础来源: references/business-foundations.md
       - 基础与研究来源: references/foundations-frontiers.md
       - 计算与接口来源: references/calculations.md
       - 研究底稿: research/notes.md
