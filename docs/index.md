@@ -1,31 +1,50 @@
+<div class="adr-hero" markdown="1">
+<div class="adr-hero__eyebrow">AUTONOMOUS DRIVING · FULL-STACK ENGINEERING STATION · 126 DOCS</div>
+
 # 自动驾驶系统：从传感器信号到闭环决策
 
-自动驾驶解决的核心工程矛盾非常具体：**输入端拿到的是局部、有噪声、带延迟的物理测量，输出端却必须在每秒 10–50 次的周期内，生成满足轮胎与转向几何限制且能应对旁车动态反馈的运动指令。**
+<p class="adr-hero__lead">自动驾驶解决的核心工程矛盾非常具体：<strong>输入端拿到的是局部、有噪声、带延迟的物理测量，输出端却必须在每秒 10–50 次的周期内，生成满足轮胎与转向几何限制且能应对旁车动态反馈的运动指令。</strong></p>
 
-把这根链条里的任何一环抽掉，单看某项局部分数都会得出错误判断：
+<div class="adr-contradictions" markdown="1">
+<div class="adr-contradiction" markdown="1">
+**遮挡盲区不是空闲路面**
+公交车挡住站台时，传感器不返回检测框；若接口把“未检出”当“空闲”，行人走出时剩余距离小于 $d_{\text{stop}} = v\tau + \frac{v^2}{2b}$ 就已无法避免碰撞。
+</div>
+<div class="adr-contradiction" markdown="1">
+**延迟直接吃掉制动空间**
+车速 $36\text{ km/h}$（$v = 10\text{ m/s}$）时，即便推理只花 $30\text{ ms}$，曝光、传输、排队与制动建立合计 $\tau = 200\text{ ms}$，指令生效前车已盲开 $2\text{ m}$。
+</div>
+<div class="adr-contradiction" markdown="1">
+**开环低误差 ≠ 闭环更稳**
+离线回放永远喂给下一帧专家真值；闭环执行时，上一帧偏离 $0.2\text{ m}$ 会让下一帧落入陌生视角，单步小误差沿时间累积放大。
+</div>
+</div>
 
-- **遮挡盲区不是空闲路面**：路边公交车挡住站台出口时，相机和激光雷达都没有返回行人检测框；若上下游接口把“未检出物体”直接当成“前方空闲（Free）”，车辆按原速通过，一旦行人走出，剩余空间小于停车距离 $d_{\text{stop}} = v\tau + \frac{v^2}{2b}$ 就已无法避免碰撞。
-- **传感器延迟直接消耗制动空间**：车速 $36\text{ km/h}$（即 $v = 10\text{ m/s}$）时，即便网络单次前向推理只需 $30\text{ ms}$，只要相机曝光、图像传输、队列等待与制动建立合计延迟 $\tau = 200\text{ ms}$，控制指令生效时车辆已向前盲开了 $2\text{ m}$。
-- **开环误差更低不等于闭环开得更稳**：离线回放录像（开环）永远用人类专家的真实轨迹喂给下一帧；闭环执行时，模型上一帧偏离车道 $0.2\text{ m}$，下一帧看到的就是偏离后的陌生视角，单步小误差会沿时间累积放大。
-
+<div class="adr-cta-row" markdown="1">
 [从十二章系统导论开始](book/index.md#chapter-01){ .md-button .md-button--primary }
-[进入六个工程现场定量推演](foundations/business/index.md){ .md-button }
+[六个工程现场定量推演](foundations/business/index.md){ .md-button }
 [检索 100 篇技术专题](catalog.md){ .md-button }
+</div>
+</div>
 
----
-
-## 一张图看懂驾驶闭环与模块接口
+## 驾驶闭环与模块接口
 
 无论是按功能拆分的模块化软件栈（如 Autoware），还是把特征共享、联合训练的端到端大模型（如 UniAD、VAD、VLA），在物理世界里都必须闭环处理以下六个环节的信息转换：
 
 ```mermaid
-flowchart LR
-  S["1. 物理测量<br/>图像 [N_cam,3,H,W]<br/>点云 [N_pts,4] / 雷达 v_r<br/>IMU 比力与角速度"] --> E["2. 时空对齐与定位<br/>SE(3) 外参变换 & 去畸变<br/>EKF / 因子图融合<br/>位姿 (x,y,ψ,v) 与协方差 P"]
-  E --> R["3. 场景表征<br/>3D 框与多目标跟踪 ID<br/>BEV 特征 [B,C,H_bev,W_bev]<br/>3D Occupancy {空闲,占用,未知}"]
-  R --> P["4. 多模态交互预测<br/>条件分布 p(Y | O, A_ego)<br/>K 条未来轨迹 [K,T,2] 与概率"]
-  P --> L["5. 运动规划<br/>硬约束可行域 + 软代价最小化<br/>输出带时刻参考轨迹 τ*(t)"]
-  L --> C["6. 轨迹跟踪与执行<br/>MPC / 纯追踪 / 纵向 PID<br/>请求前轮转角 δ 与加速度 a"]
-  C --> W["车辆运动与环境演化<br/>轴距 L / 附着极限 μg / 执行滞后<br/>改变自身视野并触发旁车响应"]
+flowchart TB
+  subgraph UP["感知与表征：把物理观测变成可计算状态"]
+    direction LR
+    S["1. 物理测量<br/>图像 [N_cam,3,H,W]<br/>点云 [N_pts,4] / 雷达 v_r / IMU"] --> E["2. 时空对齐与定位<br/>SE(3) 外参 & 去畸变<br/>EKF / 因子图 → (x,y,ψ,v), P"]
+    E --> R["3. 场景表征<br/>3D 框 & 跟踪 ID<br/>BEV [B,C,H,W] / 3D Occupancy"]
+  end
+  subgraph DN["决策与执行：把状态变成带约束动作"]
+    direction LR
+    P["4. 多模态交互预测<br/>条件分布 p(Y | O, A_ego)<br/>K 条轨迹 [K,T,2] 与概率"] --> L["5. 运动规划<br/>硬约束可行域 + 代价优化<br/>参考轨迹 τ*(t)"]
+    L --> C["6. 轨迹跟踪与执行<br/>MPC / 纯追踪 / 纵向 PID<br/>转角 δ 与加速度 a"]
+  end
+  R --> P
+  C --> W["车辆动力学与旁车博弈（轴距 L / 附着 μg / 执行滞后）→ 改变下一帧观测"]
   W --> S
 ```
 
@@ -34,6 +53,27 @@ flowchart LR
 ---
 
 ## 三条选读路线
+
+<div class="adr-routes" markdown="1">
+<div class="adr-route-card" markdown="1">
+<div class="adr-route-card__tag">ROUTE 01 · SYSTEM SPINE</div>
+
+### 系统主线顺读
+从第 1 章闭环建模一路读到第 12 章车端系统与 UniAD 归因，配 3 个端到端手算算例与 6 个工程现场推演。
+</div>
+<div class="adr-route-card" markdown="1">
+<div class="adr-route-card__tag">ROUTE 02 · BY PROBLEM</div>
+
+### 按具体问题直达
+带着手头问题直接跳进 100 篇专题（标定、BEV、Occupancy、MPC、nuPlan、车端量化），随时查[术语量纲表](glossary.md)。
+</div>
+<div class="adr-route-card" markdown="1">
+<div class="adr-route-card__tag">ROUTE 03 · FRONTIER PAPERS</div>
+
+### 端到端 / VLA / 世界模型
+先读[经典基石与前沿对读](foundations/foundations-to-frontiers.md)，再拆 UniAD、VAD、DriveZero、ReCogDrive、FIVE-VLA、ReWorld 与小米三篇原论文。
+</div>
+</div>
 
 全站内容无强制顺序，按你当前的背景和手头问题选择入口即可：
 

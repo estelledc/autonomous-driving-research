@@ -2,21 +2,38 @@ site_name: 自动驾驶技术学习站
 site_description: 从传感器物理测量、状态估计、BEV/占用表征、交互预测、运动规划与控制，到端到端大模型与闭环安全评测的自动驾驶技术学习站
 site_url: https://estelledc.github.io/autonomous-driving-research/
 repo_url: https://github.com/estelledc/autonomous-driving-research
-repo_name: estelledc/autonomous-driving-research
+repo_name: autonomous-driving-research
 edit_uri: edit/main/docs/
 theme:
   name: material
   language: zh
   font: false
   palette:
-    primary: white
-    accent: blue
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: 切换到暗色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: 切换到亮色模式
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
     - navigation.top
     - navigation.footer
     - search.suggest
     - search.highlight
     - content.code.copy
+    - toc.follow
 plugins:
   - search:
       lang: [zh, en]
