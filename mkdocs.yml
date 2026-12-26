@@ -1,5 +1,5 @@
-site_name: 自动驾驶入门
-site_description: 面向零基础中文读者，在驾驶业务场景中补牢基础，沿十二章主书、完整算例和原图导读理解自动驾驶
+site_name: 自动驾驶技术学习站
+site_description: 从传感器物理测量、状态估计、BEV/占用表征、交互预测、运动规划与控制，到端到端大模型与闭环安全评测的自动驾驶技术学习站
 site_url: https://estelledc.github.io/autonomous-driving-research/
 repo_url: https://github.com/estelledc/autonomous-driving-research
 repo_name: estelledc/autonomous-driving-research
@@ -29,6 +29,8 @@ markdown_extensions:
   - toc:
       permalink: true
   - pymdownx.details
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -38,64 +40,33 @@ extra_css:
   - stylesheets/extra.css
 extra_javascript:
   - https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 nav:
-  - 首页: index.md
-  - 顺序阅读:
-      - 十二章主书: book/index.md
-      - 八阶段阅读路线: start/reading-route.md
-  - 业务场景基础:
-      - 六个场景与阅读顺序: foundations/business/index.md
-      - 1 前车制动：单位与变化率: foundations/business/01-braking.md
-      - 2 左转定位：坐标与张量: foundations/business/02-coordinates.md
-      - 3 行人跟踪：估计与概率: foundations/business/03-estimation.md
-      - 4 制动模型：损失与梯度: foundations/business/04-training.md
-      - 5 车辆汇入：未来与约束: foundations/business/05-merging.md
-      - 6 发布评测：数据与时延: foundations/business/06-release.md
-  - 完整算例:
-      - 从观测到控制: examples/observation-to-control.md
-      - 九参数网络训练: examples/neural-network-training.md
-      - 从输入到论文结论: examples/from-input-to-paper.md
-  - 阅读基础:
-      - 位置、时间与数学: foundations/math-and-state.md
-      - 模型训练与论文: foundations/models-and-papers.md
-      - 从基础读到前沿: foundations/foundations-to-frontiers.md
-  - 论文导读:
-      - DriveZero: papers/drivezero.md
-      - ReCogDrive: papers/recogdrive.md
-      - FIVE-VLA: papers/five-vla.md
-      - DriveLaW 与 ReWorld: papers/drivelaw-reworld.md
-      - 小米理解、感知与行动方法: papers/xiaomi-vla.md
-      - 世界模型与场景重建: papers/xiaomi-worldmodel.md
-      - 数据挖掘与风险场景: papers/xiaomi-data.md
-  - 简短概览:
-      - 一次减速与整条链: intro/01-what-is-autonomous-driving.md
-      - SAE 分级与驾驶职责: intro/02-sae-levels.md
-      - 感知到控制的技术栈: intro/03-tech-stack-perception-to-control.md
-      - 传感器取舍: intro/04-sensors-lidar-vs-vision.md
-      - 端到端与大模型: intro/05-end-to-end-and-large-models.md
-      - 产业地图: intro/06-players-landscape.md
-      - 部署场景: intro/07-deployment-scenarios.md
-      - 市场、政策与安全证据: intro/08-market-policy-safety.md
-  - 零基础开始:
-      - 先认识一次驾驶决策: start/index.md
-      - 数学与符号准备: start/math.md
-      - 模型怎样学习: start/models.md
-      - 术语速查: start/glossary.md
-  - 专题分章导读:
-      - 课程总览: course/index.md
-      - "第 1 章 · 场景与系统": course/01.md
-      - "第 2 章 · 传感器与测量": course/02.md
-      - "第 3 章 · 感知与场景表示": course/03.md
-      - "第 4 章 · 定位与地图": course/04.md
-      - "第 5 章 · 预测与交互": course/05.md
-      - "第 6 章 · 规划与控制": course/06.md
-      - "第 7 章 · 学习方法与论文": course/07.md
-      - "第 8 章 · 评测与安全证据": course/08.md
-      - "第 9 章 · 数据与系统工程": course/09.md
-      - "第 10 章 · 产品与综合判断": course/10.md
-  - 专题查阅:
-      - 全部专题: catalog.md
-      - 场景与系统入门:
+  - 首页与导览:
+      - 技术全景与选读路线: index.md
+      - 核心术语与量纲速查: glossary.md
+      - 编写与核验规范: contributing.md
+  - 十二章主线与算例:
+      - 十二章系统导论: book/index.md
+      - 端到端手算算例:
+          - 从相机像素到制动反馈: examples/observation-to-control.md
+          - 九参数网络前向与反向传播: examples/neural-network-training.md
+          - 从图像注意力到扩散策略训练: examples/from-input-to-paper.md
+      - 数学与建模基础:
+          - 时空坐标、刚体变换与概率估计: foundations/math-and-state.md
+          - 网络训练、注意力与端到端架构: foundations/models-and-papers.md
+          - 经典基石与前沿对读 (DAgger / DDPM / World Models): foundations/foundations-to-frontiers.md
+      - 六个工程现场定量推演:
+          - 六个现场问题总览: foundations/business/index.md
+          - "1 紧急制动：时延预算与停车距离": foundations/business/01-braking.md
+          - "2 路口左转：坐标变换与轨迹张量": foundations/business/02-coordinates.md
+          - "3 行人跟踪：方差融合与条件概率": foundations/business/03-estimation.md
+          - "4 制动模型：特征归一化、损失与梯度": foundations/business/04-training.md
+          - "5 匝道汇入：多模态期望代价与约束优化": foundations/business/05-merging.md
+          - "6 上线评测：场景切分、分组退步与数据年龄": foundations/business/06-release.md
+  - 百篇专题检索:
+      - 百篇专题总目录: catalog.md
+      - "一、场景建模与系统边界 (001–010)":
           - "001 遮挡行人：系统全景": topics/001-occlusion.md
           - "002 拥挤汇入：自己的动作改变旁车未来": topics/002-merging.md
           - "003 回放与闭环：不同评测分别证明什么": topics/003-evaluation-loops.md
@@ -106,7 +77,7 @@ nav:
           - "008 停车入位：车体、转向与换向约束": topics/008-parking.md
           - "009 雨雾夜间：观测退化与不确定性": topics/009-adverse-conditions.md
           - "010 ODD：系统能力与运行条件": topics/010-odd.md
-      - 传感器与测量基础:
+      - "二、传感器物理与时空同步 (011–020)":
           - "011 相机成像：像素与深度信息": topics/011-camera.md
           - "012 激光雷达：距离、采样与点云": topics/012-lidar.md
           - "013 毫米波雷达：径向速度与多径": topics/013-radar.md
@@ -117,7 +88,7 @@ nav:
           - "018 车体与地图坐标：连续运动与全局修正": topics/018-coordinate-frames.md
           - "019 不确定性与协方差：误差方向与相关性": topics/019-covariance.md
           - "020 传感器布局：覆盖、遮挡与冗余": topics/020-sensor-layout.md
-      - 感知与场景表示:
+      - "三、三维感知与场景表征 (021–030)":
           - "021 二维检测：框、类别、分数与候选筛选": topics/021-detection-2d.md
           - "022 三维检测：位置锚点、尺寸与朝向": topics/022-detection-3d.md
           - "023 多目标跟踪：关联、身份与状态更新": topics/023-tracking.md
@@ -128,7 +99,7 @@ nav:
           - "028 Occupancy：对象、占用与未知空间": topics/028-occupancy.md
           - "029 场景流：逐点运动、对应与自车补偿": topics/029-scene-flow.md
           - "030 感知评价：匹配、平均指标与驾驶后果": topics/030-perception-evaluation.md
-      - 定位与地图:
+      - "四、状态估计、定位与建图 (031–040)":
           - "031 GNSS：伪距、时钟、几何与定位漂移": topics/031-gnss.md
           - "032 惯性测量：比力、姿态与积分漂移": topics/032-inertial-measurement.md
           - "033 轮速里程计：轮转、车辆几何与打滑": topics/033-wheel-odometry.md
@@ -139,7 +110,7 @@ nav:
           - "038 高精地图：几何、语义与更新时效": topics/038-hd-map.md
           - "039 无图驾驶：地图依赖与在线道路表示": topics/039-mapless-driving.md
           - "040 定位完整性：误差保护界与及时告警": topics/040-localization-integrity.md
-      - 预测与交互建模:
+      - "五、运动预测与多车交互 (041–050)":
           - "041 运动学预测：恒速、加速度与转弯": topics/041-kinematic-prediction.md
           - "042 多模态预测：未来分支、概率与评价": topics/042-multimodal-prediction.md
           - "043 意图与目标：从线索到目标条件轨迹": topics/043-intent-goals.md
@@ -150,7 +121,7 @@ nav:
           - "048 分布外行为：陌生条件、置信度与检测": topics/048-ood-behavior.md
           - "049 预测指标：时间聚合与候选选择规则": topics/049-prediction-metrics.md
           - "050 预测规划耦合：误差怎样改变决策": topics/050-prediction-planning-coupling.md
-      - 规划与控制:
+      - "六、运动规划与车辆控制 (051–060)":
           - "051 行为规划：规则、候选与状态转换": topics/051-behavior-planning.md
           - "052 搜索规划：状态空间、启发式与代价": topics/052-search-planning.md
           - "053 采样规划：PRM、RRT 与 RRT*": topics/053-sampling-planning.md
@@ -161,7 +132,7 @@ nav:
           - "058 轨迹跟踪：横向和纵向控制": topics/058-trajectory-tracking.md
           - "059 模型预测控制：滚动优化的机制": topics/059-model-predictive-control.md
           - "060 舒适性与可执行性：平顺制动与约束耦合": topics/060-comfort-feasibility.md
-      - 学习方法与代表路线:
+      - "七、模仿/强化学习与端到端架构 (061–070)":
           - "061 模仿学习：示范、条件与训练目标": topics/061-imitation-learning.md
           - "062 分布偏移：误差累积与纠偏示范": topics/062-policy-distribution-shift.md
           - "063 强化学习：奖励、价值与驾驶行为": topics/063-reinforcement-learning.md
@@ -172,7 +143,7 @@ nav:
           - "068 Alpamayo：文字理由与连续动作专家": topics/068-alpamayo.md
           - "069 驾驶 VLM 与 VLA：问答、动作与反馈接口": topics/069-vlm-vla.md
           - "070 世界模型：动作响应、误差累积与策略评价": topics/070-world-models.md
-      - 安全与评测:
+      - "八、闭环仿真与安全评测 (071–080)":
           - "071 碰撞指标：几何、去重、分类与分母": topics/071-collision-metrics.md
           - "072 TTC：运动假设、对象筛选与无穷大": topics/072-ttc.md
           - "073 通行效率：路线进度、完成率与超时": topics/073-progress-efficiency.md
@@ -183,7 +154,7 @@ nav:
           - "078 Bench2Drive：传感器闭环、路线分数与能力评价": topics/078-bench2drive.md
           - "079 安全案例：主张、论证、证据与剩余风险": topics/079-safety-case.md
           - "080 功能安全与 SOTIF：故障、功能不足和触发条件": topics/080-functional-safety-sotif.md
-      - 数据与系统工程:
+      - "九、数据闭环与车端实时工程 (081–090)":
           - "081 数据闭环：从道路问题到独立能力证据": topics/081-data-loop.md
           - "082 场景挖掘：查询、时间定位、对象关联与筛选盲区": topics/082-scenario-mining.md
           - "083 标签与自动标注：完整框、未来信息与误差传播": topics/083-labeling.md
@@ -194,21 +165,22 @@ nav:
           - "088 故障降级：剩余能力、控制切换与处置结果": topics/088-degradation.md
           - "089 发布回归：版本组合、场景退步与证据继承": topics/089-release-regression.md
           - "090 远程协助：信息权限、响应延迟与运营容量": topics/090-remote-assistance.md
-      - 产业与综合判断:
+      - "十、产品形态、统计口径与论文核查 (091–100)":
           - "091 辅助驾驶与 Robotaxi：人的职责、ODD 与产品边界": topics/091-product-roles.md
           - "092 Waymo 安全统计：事件、分母、基准与不确定性": topics/092-waymo-safety-statistics.md
           - "093 Tesla：监督条件、遥测事件与比较基准": topics/093-tesla-supervision-statistics.md
           - "094 中国乘用车辅助驾驶：手册与功能状态": topics/094-china-adas-manuals.md
-          - "095 中国Robotaxi：测试、示范与运营证据": topics/095-china-robotaxi-permits.md
+          - "095 中国 Robotaxi：测试、示范与运营证据": topics/095-china-robotaxi-permits.md
           - "096 商业化成本：单车经济与公司利润": topics/096-unit-economics.md
           - "097 规模扩张：新城市、新车型与新条件": topics/097-scaling.md
           - "098 论文阅读：总图、消融与结论边界": topics/098-reading-papers.md
           - "099 技术新闻：演示、性能与开放状态核查": topics/099-checking-news.md
           - "100 领域总图：三个场景连接全部知识": topics/100-domain-map.md
-  - 关于与来源:
-      - 业务场景基础来源: references/business-foundations.md
-      - 基础与研究来源: references/foundations-frontiers.md
-      - 计算与接口来源: references/calculations.md
-      - 研究底稿: research/notes.md
-      - 历史范围与复核: research/original-plan.md
-      - 如何参与完善: contributing.md
+  - 前沿论文精读:
+      - "DriveZero：强化学习教师与纯视觉学生蒸馏": papers/drivezero.md
+      - "ReCogDrive：VLM 场景特征条件扩散规划与 DiffGRPO": papers/recogdrive.md
+      - "FIVE-VLA：行动特征记忆 (RAM) 与高效驾驶模式": papers/five-vla.md
+      - "DriveLaW 与 ReWorld：世界模型中间监督与硬负样本": papers/drivelaw-reworld.md
+      - "驾驶 VLA 架构演进 (MiMo-Embodied / UniDriveVLA / OneVL)": papers/xiaomi-vla.md
+      - "三维重建与多模态世界模型 (JointWM / DGGT / Genesis)": papers/xiaomi-worldmodel.md
+      - "场景挖掘与风险合成数据 (AutoMine / DriveMRP)": papers/xiaomi-data.md

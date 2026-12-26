@@ -37,6 +37,7 @@
 .md-typeset img { max-width: 100%; height: auto; border: 1px solid #d1d9e0; border-radius: 4px; }
 .md-typeset pre > code { border: 1px solid #d1d9e0; border-radius: 6px; }
 .md-typeset details { border: 1px solid #d1d9e0; border-radius: 6px; box-shadow: none; font-size: inherit; }
+.md-typeset div.arithmatex { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
 .md-nav { font-size: .7rem; line-height: 1.55; }
 .md-nav__title { color: #59636e; font-weight: 600; box-shadow: none; }
 .md-nav__link { margin-top: .4em; padding: .25em .45em; border-radius: 4px; }

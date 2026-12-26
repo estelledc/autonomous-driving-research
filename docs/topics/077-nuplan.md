@@ -1,206 +1,105 @@
-# 自动驾驶 077：nuPlan 的规划基准究竟在测什么？
+# 自动驾驶 077：nuPlan 与 NAVSIM 规划基准——闭环推进源码、Log-Replay 追尾假阳性与 CLS/PDM 计分公式
 
-车在路口准备汇入，旁边有一辆车正在驶近。驾驶模型决定向左前方走一点。现在要评价它，关键问题是：下一次让它作决定时，给它看原录像里的位置，还是刚才动作真正执行后的位置？
+当一篇规划论文汇报“nuPlan 闭环分数提升 3 分”或“NAVSIM PDMS 达到 90.8”时，如果不追到状态更新循环与计分聚合公式，极易产生三类误读：
 
-**nuPlan 的不同评测配置，会改变自车怎样前进、旁车怎样移动，以及最后怎样计分。先搞清这三个问题，才能读懂“闭环分数提高”。** 本篇按固定代码版本讲解，不把它当成历年比赛的统一规则。
+1. **把结构化框规划当成相机端到端验证**：nuPlan 标准规划赛道的观测接口默认交付结构化三维目标框与矢量高精地图，不测相机逆光漏检；
+2. **忽视非反应式回放（Log-Replay）的“追尾假阳性”**：自车在黄灯或汇入路口选择稳妥减速，按原日志匀速狂奔的后车根本不会踩刹车，直接从后面穿进自车包围盒造成虚假碰撞；
+3. **把相乘硬门槛与加权平均分混为一谈**：nuPlan 的闭环综合分（CLS）与 NAVSIM 的预测驾驶模型分（PDMS）均采用**“硬违规乘积项 $\times$ 软目标加权平均项”**结构，且逐场景相乘后再取全集平均，绝不能拿表格里跨场景平均后的子项去反推总分。
 
-## 先给模型一份路况，再让它交一条路线
+本篇锚定 `nuplan-devkit` 固定提交源码（`e924167`）与 **NAVSIM** 原论文（Dauner et al., NeurIPS 2024, `arXiv:2406.15349`），把工业界使用最广的这两套数据驱动规划基准一次性拆透。
 
-这里核读的示例配置，会给规划器地图、导航路线、自车状态、周围目标和交通灯等信息；规划器输出未来一段轨迹，供后续执行。[1–3]
+---
 
-可以先把轨迹理解为“接下来打算怎样移动”的一串安排。规划器拿到的周围目标已经是结构化信息，例如目标的位置与运动状态，因而可以重点评价怎样选择动作。
+## 1. `nuPlan` 闭环仿真推进循环与三种评测模式对比
 
-这与直接从摄像头图像开始的整车链路不同。此处成绩高，不能单独证明相机感知和定位也准确；也不能倒过来说 nuPlan 数据集只含目标框。结论只针对这里读取的观测接口。
+### 规划器接口与单步五阶段状态推进（`abstract_planner.py` & `simulation.py`）
 
-## 计划向左走半米，实际只走了三十厘米
+在 `AbstractPlanner` 接口中，规划器在场景初始化时接收高精地图接口 `map_api`、沿途道路块路由 `route_roadblock_ids` 与远端任务目标 `mission_goal`（源码注释明确提示：单个 $15\text{ s}$ 截取场景通常不足以抵达远端 `mission_goal`）；随后在每个离散控制步（通常 $10\text{ Hz}$，$\Delta t = 0.1\text{ s}$）接收滚动历史缓冲区 `history`（自车状态与周围结构化跟踪框 `DetectionsTracks`）及当前交通灯状态 `traffic_light_data`，输出一条未来参考轨迹 `AbstractTrajectory`。
 
-教学例子：模型要求一秒后向左移动 0.5 米，控制器实际只执行了 0.3 米。下一次模型看到哪个位置，会改变我们究竟测到了什么。
+追踪 `Simulation` 类的单步推进顺序，闭环反馈的物理落点非常清晰：
 
-如果给它执行后的 0.3 米位置，它就必须处理还差 0.2 米的后果。它可能继续修正，也可能作出新判断。动作影响状态，状态又影响下一次动作，这就是这里自车闭环的含义。[2]
+1. **规划推理与局部计时**：调用 `compute_planner_trajectory` 生成未来轨迹（外层包装器仅统计该函数调用的 CPU/GPU 耗时，**不含真实传感器采集、感知检测与底盘制动建压延迟**）；
+2. **写入评测历史**：将当前步自车状态、周围目标观测、规划轨迹与灯态写入评测缓冲区；
+3. **推进仿真时钟**：时间控制器步进到下一离散时刻 $t + \Delta t$；
+4. **自车控制器跟踪执行与背景交通推进**：在闭环模式下，`two_stage_controller`（如 LQR 跟踪器 + 运动学单车模型）尝试跟踪规划轨迹并算出实际到达的下一步自车位姿；与此同时，观测模块基于本步推进前的历史状态缓冲区更新周围交通参与者位置；
+5. **状态回灌**：将**控制器实际执行后的自车新状态**（而非日志真值位置）压入 `history` 喂给下一帧规划器。
 
-如果每一步都把自车放回原日志的位置，刚才执行不足的后果就没有沿自车状态传下去。即使模型每次预测的轨迹都很像参考驾驶，也还没检查这种偏差会不会积累。
+**跟踪偏差反馈算例**：若规划器要求 $1.0\text{ s}$ 后向左横移 $0.50\text{ m}$，但受转向角速度与车速约束，控制器实际只横移了 $0.30\text{ m}$。在**开环模式（`log_play_back_controller`）**下，下一帧系统直接抹掉这 $0.20\text{ m}$ 欠调误差，把自车瞬移回原人类司机的日志坐标；而在**闭环模式**下，规划器下一帧拿到的起点就是实打实的 $0.30\text{ m}$，必须自己承担并继续修正剩余 $0.20\text{ m}$ 误差。
 
-Agent 可以沿这个 0.5 与 0.3 米的例子把记录分成三列：规划目标 0.5，执行状态 0.3，下一轮输入究竟是 0.3 还是日志值。只有最后一列接到执行状态，才能观察剩余 0.2 米会怎样影响后续选择。规划输出正确并没有证明控制执行正确；控制结果也没有被回放成绩自动覆盖。这三列能直接对应要核对的接口。
+### 三套标准实验配置的核心差异（`experiments/simulation/*.yaml`）
 
-## 自车闭环与旁车响应，要分开看
+| 实验配置名称 | 自车状态推进器 | 背景车辆推进方式 | 行人 / 锥桶 / 路障推进方式 | 核心测量边界 |
+|---|---|---|---|---|
+| **`open_loop_boxes`** | 日志回放控制器 | 原日志轨迹回放 | 原日志轨迹回放 | 仅测单帧模仿拟合，无自车误差累积、无交互反馈 |
+| **`closed_loop_nonreactive_agents`** | 两阶段跟踪控制器 | **原日志轨迹回放**（`tracks_observation.py`） | 原日志轨迹回放 | 有自车动力学闭环，但**背景车对新自车视而不见** |
+| **`closed_loop_reactive_agents`** | 两阶段跟踪控制器 | **智能驾驶员模型（IDM）**（`idm_agents.py`，作用半径 $100\text{ m}$） | **依然按原日志非反应式回放**（`idm_agents_observation.yaml`） | 背景车沿参考车道做一维跟车加减速响应，但不会主动变道绕行，且**行人绝不会避让自车** |
 
-nuPlan 本版的三份示例配置，可以先这样区分：[4]
+---
 
-| 配置 | 自车下一步从哪里来 | 旁车怎么走 |
-|---|---|---|
-| 开环 | 沿原日志推进 | 沿原日志推进 |
-| 非响应式闭环 | 控制器执行模型的轨迹 | 仍沿原日志推进 |
-| 响应式闭环 | 控制器执行模型的轨迹 | 指定对象由交通模型推进，另一些仍回放 |
+## 2. Log-Replay 追尾假阳性 vs 响应式 IDM 偏置：不跳步运动学推演
 
-回到汇入场景：在非响应式闭环中，自车若提前开进旁车路径，旁车不会因为这个新动作临时刹车让它。这里自车承担了动作后果，所以仍是自车闭环；限制在于旁车没有相应改变行为。
+为什么同样一个自车闭环规划器，在“非响应式闭环（Log-Replay）”与“响应式闭环（IDM）”下会暴露出截然相反的失真？
 
-由此发生碰撞，需要结合这一假设解释。它可以暴露在固定交通下的风险，却不能独自证明现实司机一定会撞上来或一定会礼让。
+### 非响应式回放（Log-Replay）的“追尾假阳性”手算还原
 
-## 响应式配置也没有模拟所有人的真实反应
+设某路口信号灯刚由绿变黄（或前方车道汇流）：
+- **原人类采集日志**：人类老司机以 $v_0 = 12.0\text{ m/s}$ 未减速冲过黄灯；紧随其后净距 $d_0 = 15.0\text{ m}$ 的后车见前车没停，也保持 $v_{\text{follow}} = 12.0\text{ m/s}$ 匀速跟进。
+- **受测规划器闭环运行**：受测策略在 $t = 0$ 选择了完全合法且更稳妥的保守决策——以舒适减速度 $a_{\text{ego}} = -3.0\text{ m/s}^2$ 平稳刹停（停稳需 $4.0\text{ s}$、滑行 $24.0\text{ m}$）。
+- **非响应式回放碰撞发生时刻**：由于 `TracksObservation` 只是把日志里的后车框逐帧原样搬出来，后车面对正在减速的自车**一丁点刹车都不会踩**，继续以 $12.0\text{ m/s}$ 往前冲！两车净间距演化为：
 
-本版响应式观测把自车状态传给交通更新模块，使它有机会影响其他车辆的运动。[3] 但这个响应遵循指定行为模型和参数。
+    $$
+    d(t) = d_0 + \left(v_0 t + \frac{1}{2}a_{\text{ego}} t^2\right) - v_{\text{follow}} t = 15.0 - 1.5 t^2
+    $$
 
-例如，所读配置仍把行人、锥桶、施工标志等列为日志回放对象。[5] 所以不能因为名字叫“响应式”，就理解成所有行人都会根据车辆动作合理避让。
+    令 $d(t) = 0$，解得 **$t = \sqrt{10} \approx \mathbf{3.16\text{ s}}$ 时后车直接撞穿自车车尾**！
+- **更隐蔽的归责陷阱**：虽然 [071 碰撞指标](071-collision-metrics.md) 说明 `active_rear`（纯后追尾）与 `stopped_ego`（$v_{\text{ego}} \le 0.05\text{ m/s}$）在直道上常被豁免为非责任碰撞，但注意在 $t = 3.16\text{ s}$ 撞击瞬间，自车尚未停稳（残余车速 $v_{\text{ego}} = 12.0 - 3.0 \times 3.16 = \mathbf{2.52\text{ m/s}} \gg 0.05\text{ m/s}$）；若此刻自车恰好处于匝道汇入或路口转弯斜交姿态，撞击点落在侧后翼子板并触发多车道连通条件，就会被直接误判为**自车有责侧面碰撞（at-fault lateral collision）**，场景总分瞬间清零！
 
-此外，两种闭环配置也选择了不同的指标配置。若分数不同，不能在没有对齐其他条件时，全归因于旁车是否响应。初始对象和姿态是否完全相同，本篇也没有完成底层全链路审计。
+### 响应式 IDM 与 NAVSIM 的折中取舍
 
-## 总分不是每项成绩随便取平均
+- **响应式 `IDM` 的另一端偏差**：在 `idm_agents.py` 中，背景车沿关联车道中心线按一维 IDM 跟车方程根据前车间距调整纵向加速度。这消除了上述无脑追尾假阳性，但也引入了人工规则偏置——IDM 背景车遵守固定期望时距参数，缺乏人类司机的抢行博弈、横向借道绕障与犹豫，且配置文件 `idm_agents_observation.yaml` 明确将 `PEDESTRIAN`、`TRAFFIC_CONE`、`BARRIER` 列入纯日志回放类别（因此响应式满分绝不代表验证了“行人对车辆逼近的真实交互”）。
+- **NAVSIM（NeurIPS 2024）的短时非反应式传感器折中**：为了直接评测**吃真实相机/激光雷达图像的端到端策略**、同时避开三维神经渲染视角外推伪影，NAVSIM 只在每个挑战场景的**第 $0$ 帧喂一次真实传感器观测**，让模型一次性提交未来 $h = 4.0\text{ s}$ 的规划轨迹，随后不再给视觉反馈，直接用 LQR 控制器 + 运动学单车模型在 $10\text{ Hz}$ BEV 抽象空间推演这 $4\text{ s}$ 的安全与进度得分（原文 §4.1 对 $37$ 个规则规划器与 $114$ 个学习规划器的相关性实验表明，这套 $4\text{ s}$ 短时非反应式仿真分与完整 nuPlan 闭环分数的相关性远高于开环 ADE）。
 
-本版非响应式闭环把进度、TTC、限速和舒适度等项目加权，又乘上碰撞、可行驶区域、最低进度和驾驶方向等项目的分数。[6、7]
+---
 
-可以先理解为：一些项目影响加权部分；另外一些项目作为乘数，会压低整个结果。如果其中一个乘数为 0，即使其他项目很好，场景总分也会变成 0。
+## 3. `nuPlan` 闭环分数（CLS）与 `NAVSIM` PDMS 公式拆解与手算核验
 
-下方保留了权重为 5、5、4、2 的完整算例。还要注意，程序会跳过值为 None 的项目，因此需要核对实际参与计分的项目，不能只记一张权重表。
+两套基准都拒绝“拿进度分抵消撞车扣分”的纯加法公式，统一采用**硬门槛乘积惩罚 $\times$ 软指标加权均值**的两级聚合结构。
 
-这种相乘规则也不是安全认证。每个分数仍由具体检测条件决定，例如“有责任碰撞”是实现中的场景归类，不等于法律责任判定。
+### (1) `nuPlan` 非响应式闭环单场景评分公式（`weighted_average_metric_aggregator.py`）
 
-## 规划算了 40 毫秒，为什么不等于整车 40 毫秒反应？
+对照配置文件 `closed_loop_nonreactive_agents_weighted_average.yaml`，单场景综合分 $S_{\text{nuPlan}} \in [0, 1]$ 计算式为：
 
-规划器接口会记录一次轨迹计算调用的时间。[1] 但相机曝光、图像传输、前面的感知处理，以及刹车建立响应，可能都在这段计时之外。
+$$
+S_{\text{nuPlan}} = \left(\prod_{m \in \mathcal{M}_{\text{mult}}} s_m\right) \times \frac{\sum_{w \in \mathcal{M}_{\text{weight}}} \alpha_w s_w}{\sum_{w \in \mathcal{M}_{\text{weight}}} \alpha_w}
+$$
 
-因此，读论文里的“运行时间”时，要先看从哪里开始计时、到哪里停止。输入数据已经多旧、控制输出多久生效，也会影响真实反应速度。
+- **四个相乘惩罚项 $\mathcal{M}_{\text{mult}}$**：① 无责任碰撞 `no_ego_at_fault_collisions` $s_{\text{col}} \in \{0, 0.5, 1\}$；② 可行驶区域合规 `drivable_area_compliance` $s_{\text{dac}} \in \{0, 1\}$；③ 满足最低进度门槛 `making_progress` $s_{\text{mp}} \in \{0, 1\}$；④ 行驶方向合规（不逆行）`driving_direction_compliance` $s_{\text{dir}} \in \{0, 0.5, 1\}$。**任一硬门槛得 $0$，整个场景直接归 $0$**。
+- **主加权平均项 $\mathcal{M}_{\text{weight}}$ 及固定权重**：沿专家路线进度 `ego_progress`（权重 **$\alpha_1 = 5$**）、TTC 界内安全 `ttc_within_bound`（权重 **$\alpha_2 = 5$**）、限速遵守 `speed_limit_compliance`（权重 **$\alpha_3 = 4$**）、乘坐舒适性 `ego_is_comfortable`（权重 **$\alpha_4 = 2$**），权重总和为 $5 + 5 + 4 + 2 = 16$（源码中若某项指标返回 `None` 则自动跳过该列重新归一化分母）。
 
-同理，一个截取场景结束，不一定表示到达整个导航目的地；接口注释明确提示，单个场景通常不足以达到任务目标。[1]
+**手算算例**：设某汇入场景自车仅推进了专家一半进度（$s_{\text{prog}} = 0.5$，仍跨过了最低进度门槛故 $s_{\text{mp}} = 1$），TTC、限速、舒适三项全过（均为 $1.0$）：
+- 加权部分 $= \frac{5 \times 0.5 + 5 \times 1.0 + 4 \times 1.0 + 2 \times 1.0}{16} = \frac{13.5}{16} = \mathbf{0.84375}$；
+- 若全程无碰撞无越界（四个乘数全为 $1$），单场景得分为 **$0.84375$**；
+- 若中途轻微压入逆向缓冲区触发方向半罚（$s_{\text{dir}} = 0.5$），场景分立刻腰斩至 $0.5 \times 0.84375 = \mathbf{0.421875}$；若撞上主路正常行驶车辆（$s_{\text{col}} = 0$），场景分直接变 **$0.0$**。
 
-## 读成绩时，先还原这条过程
+### (2) `NAVSIM` 预测驾驶模型分（PDMS）公式（`arXiv:2406.15349`, §3 Eq. 1）
 
-对一份 nuPlan 结果，先确认输入、控制器、旁车更新方式、场景集合和评分配置。再看改进来自更少碰撞、更好进度，还是某个门槛从不通过变成通过。
+NAVSIM 精简提纯了上述结构，成为当前端到端大模型与驾驶 VLA（如 DiffusionDrive、ReCogDrive、DriveZero）最主流的统一评分尺（表内常乘 $100$ 按百分制展示）：
 
-这样才能把“分数提高”解释为具体能力变化，并保留适用条件。下面的源码层按同样顺序展开，供需要时对照字段与函数。
+$$
+\text{PDMS} = \underbrace{\big(\text{NC} \times \text{DAC}\big)}_{\text{硬安全乘积惩罚}} \times \underbrace{\frac{5 \cdot \text{EP} + 5 \cdot \text{TTC} + 2 \cdot \text{C}}{12}}_{\text{进度 / 时距 / 舒适加权平均}}
+$$
 
-> 2026-09-21 复核改写。相关解释：[071 碰撞指标](071-collision-metrics.md)、[073 进度](073-progress-efficiency.md)、[076 仿真保真](076-simulation-fidelity.md)。代码固定到 `e9241677997dd86bfc0bcd44817ab04fe631405b`；本轮只作静态核读，没有安装、下载驾驶数据或运行基准。
+- **乘积项**：`NC`（无责任碰撞：撞车辆/行人/骑行者得 $0$，撞静态障碍物软罚得 $0.5$，无碰撞得 $1$）、`DAC`（可行驶区域合规 $\in \{0, 1\}$）；
+- **加权项（分母 $5 + 5 + 2 = 12$）**：`EP`（相对 `PDM-Closed` 安全上界的自车进度比 $\in [0, 1]$，权重 $5$）、`TTC`（$4\text{ s}$ 恒速外推全程高于阈值 $\in \{0, 1\}$，权重 $5$）、`C`（加速度与 Jerk 舒适度合规 $\in \{0, 1\}$，权重 $2$）。
+- **核查论文表格的铁律**：与 [073 通行效率](073-progress-efficiency.md) 证明的协方差定律一致，$\text{PDMS}$ 是**先在每个场景内算完乘积与加权、最后再对几千个测试场景取算术平均**。因此论文总表里展示的全集平均列 $\overline{\text{NC}}, \overline{\text{DAC}}, \overline{\text{EP}}, \overline{\text{TTC}}, \overline{\text{C}}$ 代回上式通常**不等于**最后一列 $\overline{\text{PDMS}}$，阅读消融表时必须看清某个方法涨分到底是靠少撞了几次车（抬高 `NC/DAC` 零分场景），还是仅仅在安全直路上开得更猛（拉高了权重占 $5/12$ 的 `EP`）。
 
-<details markdown="1">
-<summary>深入阅读：规划接口、状态更新顺序、配置与评分源码</summary>
+---
 
-### 先看规划器究竟收到什么
+## 参考文献与核验锚点
 
-`AbstractPlanner` 将初始化与每一步输入分开。[1]
-
-| 时机 | 主要字段 | 在规划中的作用 |
-|---|---|---|
-| 初始化 | route_roadblock_ids | 提供沿途道路块路线 |
-| 初始化 | mission_goal | 提供任务目的地 |
-| 初始化 | map_api | 查询道路、车道等地图内容 |
-| 每步 | iteration | 当前离散迭代及时间 |
-| 每步 | history | 自车状态与观测的滚动历史 |
-| 每步 | traffic_light_data | 当前交通灯状态 |
-| 输出 | AbstractTrajectory | 交给执行环节的未来轨迹 |
-
-默认示例中的 TracksObservation 和 IDMAgents 都返回 `DetectionsTracks`，也就是结构化目标观测。[3] 这意味着这里可以聚焦“已有目标与地图时怎么规划”，不能仅凭这种接口下的成绩，证明摄像头感知、定位和规划的整车链路都已通过验证。
-
-这也不表示 nuPlan 数据集只含框，或者任何扩展规划器都只能使用这类输入。结论限定在本篇核读的观测配置与接口。
-
-初始化里的 mission_goal 还容易引起误解：代码注释明确提示，单个场景通常不足以到达这个任务目标。[1] 一个截取片段结束，并不自动表示完成了整趟导航。
-
-### 闭环的核心是下一步状态来自哪里
-
-`Simulation` 初始化时从场景加载历史，把控制器当前状态和观测加入滚动缓冲区；随后提供当前历史与交通灯给规划器。[2]
-
-一次迭代可以按下面的状态流读：
-
-1. 规划器读取当前历史，输出未来轨迹。
-2. 仿真把当前自车、观测、轨迹和交通灯写进评测历史。
-3. 时间控制器取得下一迭代。
-4. 自车控制器根据轨迹更新自车状态，观测模块推进交通参与者。
-5. 把更新后的自车与观测放入历史，供下一轮规划使用。
-
-细节很重要：观测模块的更新获得的是尚未追加新状态的历史缓冲区。IDMAgents 从中读取本步自车状态，推进到下一步；不能把函数调用顺序误读为它已经使用了下一步自车位置。[2][3]
-
-规划轨迹与实际状态也不是同一个对象。闭环配置使用 `two_stage_controller`，而开环配置使用 `log_play_back_controller`。[4] 前者让规划输出进入自车执行链；后者沿日志推进自车。轨迹预测很像参考驾驶，并不能替代对执行后偏差累积的检查。
-
-自主例子：规划器要求车辆一秒后向左移动 0.5 米，控制器实际只移动 0.3 米。闭环下一轮面对的是实际偏移 0.3 米的状态。若一直沿日志位置给下一帧，规划器没有真正承受刚才执行不足造成的后果。
-
-### 三种配置改变的是不同环节
-
-| 配置 | 自车下一步 | 周围目标下一步 | 主要解释边界 |
-|---|---|---|---|
-| open_loop_boxes | 日志回放控制器 | 日志目标回放 | 输出轨迹没有形成自车状态反馈 |
-| closed_loop_nonreactive_agents | 两阶段控制器执行轨迹 | 日志目标回放 | 有自车闭环，没有旁车对新自车行为的反馈 |
-| closed_loop_reactive_agents | 两阶段控制器执行轨迹 | IDM 与指定类别回放共同提供 | 包含特定行为模型反馈，不能代表所有真实交互 |
-
-这些配置还分别选择指标与聚合器。[4] 因而跨配置的总分差异不能未经拆解就全归因于“旁车是否响应”。
-
-开环示例配置的默认规划器是 `log_future_planner`，闭环示例则为 `simple_planner`。它们是配置默认值，不代表论文受测模型的实现。比较某个方法时，需要确认实际覆盖后的规划器名称、输入与完整配置。
-
-`AbstractPlanner.requires_scenario` 默认关闭，源码将需要完整场景的方式限制为 oracle 规划器用途，并注明不用于提交。[1] 所以也不能从示例中的日志未来规划器，推断普通提交允许读取未来真值。
-
-### “非响应式”不意味着没有闭环
-
-TracksObservation 更新时只记下下一迭代编号；取观测时从场景读取该编号的目标。[3] 自车可以因为规划输出走到不同位置，但旁车仍按原记录移动。
-
-自主场景：原录像中自车等待，旁车正常通过；新策略却提前驶入旁车路径。非响应式评测中的旁车不会因为这个新动作临时让行。发生碰撞可能揭示策略过于激进，也可能与固定回放假设有关，不能只凭一段结果确定现实旁车一定会撞或一定会让。
-
-因此，这种基准仍可以检查规划器能否在固定动态障碍下安全行驶，以及自车误差怎样累积。它限制的是周围交通的反事实响应，不是取消所有状态反馈。
-
-### “响应式”也不意味着所有人都会响应
-
-IDMAgents 的更新把自车状态、步长、交通灯、回放目标与作用半径传给 agent manager。[3] 这建立了自车状态影响交通更新的路径。但接口中存在这个路径，不足以证明模型准确还原了人类驾驶意图。
-
-固定版本配置将行人、隔离设施、施工标志、锥桶和一般对象放入回放类别；IDM 观测把这些对象与模型产生的目标合并。[5] 因此，“响应式评测通过”不能直接写成“已经验证行人会对车辆动作作出合理反应”。
-
-同一份配置还指定期望速度、前车间距、时距、加减速参数与 100 米作用半径。这些参数塑造了模拟交通。调整参数后通过，支持的是对那组条件的表现，不能省略条件说成真实道路普遍表现。
-
-本篇没有深入重审 IDM 初始化的投影、过滤或 manager 内部全部交互逻辑。因此，不能仅凭相同场景标识就断言两种模式具有完全相同的初始对象与姿态。若要将得分差归因于响应机制，这些仍是需要核对的条件。
-
-### 总分为什么不能随意拆成平均值
-
-非响应式闭环聚合配置给进度、TTC、限速遵守和舒适度指定权重 5、5、4、2；另把碰撞、可行驶区域、最低进度和驾驶方向等分数设为相乘项。[6]
-
-聚合器实际先对非相乘项计算加权平均，再乘上相乘项的乘积。遇到值为 None 的列会跳过；未显式指定权重的指标使用默认权重。[7] 所以读总分还要知道实际提供了哪些指标以及是否有缺失，不能只抄四个权重就认定还原了每次运行。
-
-自主简化算例：假设加权项仅有上述四个，分数依次为 0.5、1、1、1；所有相乘项为 1，则：
-
-```text
-加权部分 = (5×0.5 + 5×1 + 4×1 + 2×1) / 16
-         = 13.5 / 16 = 0.84375
-场景分数 = 1 × 0.84375
-```
-
-若一个相乘项变为 0，场景分数也变为 0；若乘积是 0.5，则变为 0.421875。这说明各项不是都能通过多走一点距离来补偿的。
-
-但这些相乘项也不能一概称为严格布尔安全认证。不同指标可以有不同取值和事件规则；第 071 篇已经解释 at-fault 是实现中的几何与场景归类，不能当成法律责任判定。分数中的零与一首先属于评测定义。
-
-### 运行时间要看计时覆盖了哪段代码
-
-`AbstractPlanner.compute_trajectory` 在调用 `compute_planner_trajectory` 前后使用计时器，记录这段耗时，异常路径也会记录后继续抛出异常。[1]
-
-这提供了规划调用的耗时观察点，但没有自动覆盖相机曝光、消息传输、独立感知、执行器建立响应等整车延迟。初始化成本也不因这个计时包装就自动包含在每步规划时间里。
-
-自主例子：某次规划调用耗时 40 ms，不能据此认定车辆从看到障碍到开始制动只需 40 ms。输入可能已经陈旧，输出也还要经过执行链。第 076 篇中的仿真等待客户端，同样不证明车端满足实时要求。
-
-### 读一份 nuPlan 结果时怎样落到具体判断
-
-先把一句“闭环分数提升”展开成可回答的信息：采用哪个固定版本与场景集合，规划器拿到哪些数据，实际配置选了哪个控制器与观测模型，哪些指标参与了聚合，计时范围是什么。
-
-再看提升落在哪些场景和指标。如果总分主要由最低进度门槛从零变成一带动，这与所有场景轨迹质量均匀改善是两种不同结论。如果更换交通模型后得分下降，需要同时查看交通行为、初始条件和评分配置，不能直接解释成模型“不懂交互”。
-
-最后把证据停在它实际覆盖的范围：这条评测链能提供规划方法在指定结构化输入、执行模型与交通假设下的比较。真实传感器故障、地图错误、运行时延迟及人类反应，需要其他证据补足。
-
-<details markdown="1">
-<summary>可选自检：自车闭环、旁车响应和总分分别意味着什么？</summary>
-
-**旁车沿日志回放，为什么仍叫 closed loop？** 自车的轨迹影响控制器状态，这个状态又进入下一步规划，构成自车反馈环。旁车是否响应是另一个维度。
-
-**响应式配置下行人无碰撞，是否证明模型理解了行人让行？** 不能。所读配置中的行人仍回放；还需要知道行为条件与评价定义。
-
-**规划耗时 40 ms、场景分数 1，是否足以支持整车安全实时？** 不足。计时只覆盖规划调用，分数只覆盖配置内指标和场景，两者没有涵盖所有整车链路与现实条件。
-
-</details>
-
-</details>
-
-**学习状态：** 材料已按场景讲法复核并更新阅读页；未验证本人掌握。下一篇：[078 Bench2Drive：传感器闭环与路线评价](078-bench2drive.md)。
-
-## 来源与读取范围
-
-以下均为 nuplan-devkit 固定提交源码，2026-09-21 重新取得并核读。原七组来源对应的十份文件均已核对，包括同目录 IDM 实现与三份实验 YAML。只作静态研究，没有安装依赖、下载数据或运行仿真。
-
-- **[1]** [AbstractPlanner](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/simulation/planner/abstract_planner.py)。初始化、逐步输入、oracle 限制与计时包装。
-- **[2]** [Simulation](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/simulation/simulation.py)。initialize、get_planner_input、propagate 的状态更新顺序。
-- **[3]** [TracksObservation](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/simulation/observation/tracks_observation.py)。目标日志读取；并核读同目录 idm_agents.py 的观测合并及更新调用。
-- **[4]** [Simulation experiments](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/experiments/simulation)。读取 open_loop_boxes、closed_loop_nonreactive_agents、closed_loop_reactive_agents 三份 YAML。
-- **[5]** [IDM observation configuration](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/config/simulation/observation/idm_agents_observation.yaml)。响应参数、回放类别及作用半径。
-- **[6]** [Nonreactive score configuration](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/config/simulation/metric_aggregator/closed_loop_nonreactive_agents_weighted_average.yaml)。权重与相乘指标列表。
-- **[7]** [WeightedAverageMetricAggregator](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/aggregator/weighted_average_metric_aggregator.py)。_compute_scenario_score 的计算与缺失值处理；本篇不复述全局场景聚合权重。
-- 状态解释与数值算例为自主教学分析，不是基准运行结果。HTML 仅结构校验，未完成浏览器视觉验收。[返回学习导航](../catalog.md)。
+- **`nuplan-devkit` 固定提交源码与配置**（commit `e9241677997dd86bfc0bcd44817ab04fe631405b`）：
+    - [`abstract_planner.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/simulation/planner/abstract_planner.py) 与 [`simulation.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/simulation/simulation.py)（规划输入契约、局部计时范围与五步状态推进循环）；
+    - [`tracks_observation.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/simulation/observation/tracks_observation.py) 与 [`idm_agents_observation.yaml`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/config/simulation/observation/idm_agents_observation.yaml)（日志回放 vs IDM 响应参数及行人/路障回放列表）；
+    - [`closed_loop_nonreactive_agents_weighted_average.yaml`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/config/simulation/metric_aggregator/closed_loop_nonreactive_agents_weighted_average.yaml) 与 [`weighted_average_metric_aggregator.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/aggregator/weighted_average_metric_aggregator.py)（权重 `5/5/4/2` 与四项乘数聚合源码）。
+- **NAVSIM 与 PDM 评分定义**：Daniel Dauner et al., *NAVSIM: Data-Driven Non-Reactive Autonomous Vehicle Simulation and Benchmarking*, NeurIPS 2024, [arXiv:2406.15349](https://arxiv.org/abs/2406.15349)（§3 Eq. 1 PDMS 聚合公式与 4s LQR 非反应式仿真协议）；Daniel Dauner et al., *Parting with Misconceptions about Learning-Based Vehicle Motion Planning (PDM)*, CoRL 2023, [arXiv:2306.07962](https://arxiv.org/abs/2306.07962)。
+- **关联章节**：[十二章导论 · 第十章](../book/index.md#chapter-10) · [071 碰撞指标](071-collision-metrics.md) · [072 TTC 与 RSS](072-ttc.md) · [073 通行效率](073-progress-efficiency.md) · [074 舒适性评分](074-comfort-metrics.md) · [078 Bench2Drive](078-bench2drive.md) · [返回百篇总目录](../catalog.md)。
