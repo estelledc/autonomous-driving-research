@@ -145,7 +145,13 @@ $$\mathbf{b}' \approx \begin{bmatrix} 0.047502 \\ -0.047502 \end{bmatrix}, \quad
 | $0.05$ | $[0.453440,\; 0.246560]^T$ | $0.237705$ | $0.558899$ | $+0.033920$ | $0.581786$ |
 | $0.10$ | $[0.506880,\; 0.193120]^T$ | $0.373645$ | $0.592339$ | $+0.067360$ | $0.523676$ |
 
-原因在于两重非线性耦合：首先，第二层运算 $(\mathbf{u} + \Delta \mathbf{u})^T (\mathbf{h} + \Delta \mathbf{h})$ 包含二次交叉项 $\Delta \mathbf{u}^T \Delta \mathbf{h} \propto \eta^2$，使 $\ell'$ 并非 $\eta$ 的纯线性函数；其次，外层 $\sigma(\ell')$ 本身是弯曲的 S 型非线性曲线。梯度只给出无穷小邻域内的一阶切线斜率，步长 $\eta$ 过大时高阶项主导，甚至会跨过极小值点导致损失反升。
+原因在于两重非线性耦合：首先，第二层运算 $(\mathbf{u} + \Delta \mathbf{u})^T (\mathbf{h} + \Delta \mathbf{h})$ 包含二次交叉项 $\Delta \mathbf{u}^T \Delta \mathbf{h} \propto \eta^2$，使 $\ell'$ 并非 $\eta$ 的纯线性函数；其次，外层 $\sigma(\ell')$ 本身是弯曲的 S 型非线性曲线。梯度只给出无穷小邻域内的一阶切线斜率，步长 $\eta$ 过大时会跨过谷底导致损失反升。
+
+用单变量二次损失 $\mathcal{L}(w) = \frac{1}{2}\kappa(w - w^*)^2$（曲率 $\kappa = \frac{\mathrm{d}^2\mathcal{L}}{\mathrm{d}w^2} > 0$）可以精确写出步长发散边界：当前梯度 $g(w) = \kappa(w - w^*)$，执行一步 $w_{\text{next}} = w - \eta g(w)$ 后，误差满足 $w_{\text{next}} - w^* = (1 - \eta\kappa)(w - w^*)$，故严格收敛的充要条件为 **$0 < \eta < \frac{2}{\kappa}$**。取 $\kappa = 8$、$w^* = 3$、初值 $w_0 = 1$（初始损失 $\mathcal{L}(1) = 16$，梯度 $g = -16$，临界上限 $2/\kappa = 0.25$）：
+- 取 $\eta = 0.1 < 0.25$：$w_1 = 2.6$，损失降至 $\mathcal{L}(2.6) = 0.64$；
+- 取 $\eta = 0.4 > 0.25$：$w_1 = 7.4$，直接跨过谷底反向越冲，损失反而暴涨至 $\mathcal{L}(7.4) = 77.44 \gg 16$。
+
+这解释了特征尺度差异（导致不同方向曲率 $\kappa_i$ 相差悬殊）为何会诱发梯度振荡，以及工程上为何普遍配合特征标准化、学习率预热（Warmup）与梯度裁剪。
 
 以下 Python 标准库脚本可完整复核前向、梯度、差分校验与三种步长结果：
 
@@ -208,4 +214,4 @@ for eta in (0.0, 0.05, 0.10):
 
 ---
 
-**继续阅读：** [从输入特征到论文结论的完整算例](from-input-to-paper.md) · [从观测到控制的完整计算](observation-to-control.md) · [返回主书第九章](../book/index.md#chapter-09)
+**继续阅读：** [图像块注意力与规划头梯度手算](from-input-to-paper.md) · [从观测到控制的完整计算](observation-to-control.md) · [返回主书第九章](../book/index.md#chapter-09)

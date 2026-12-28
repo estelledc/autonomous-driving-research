@@ -122,5 +122,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第六章 自己应该怎么走：规划是一场有约束的选择](../book/index.md#chapter-06) · [第十章 怎样知道车开得更好：评测与证据](../book/index.md#chapter-10)
+- **对应导论章节**：[主书第 6 章：运动规划与轨迹优化](../book/index.md#chapter-06) · [主书第 10 章：评测协议与统计证据](../book/index.md#chapter-10)
 - **上一篇**：[055 时空规划：速度与动态冲突](055-spatiotemporal-planning.md) · **下一篇**：[057 车辆模型：运动学与动力学的边界](057-vehicle-models.md) · [返回百篇总目录](../catalog.md)

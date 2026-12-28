@@ -1,6 +1,4 @@
-# 自动驾驶 098：自动驾驶论文核查方法——计算图信号流、评测协议与消融归因
-
-> 相关专题：[003 回放与闭环](003-evaluation-loops.md) · [065 UniAD](065-uniad.md) · [077 nuPlan 评测剖析](077-nuplan.md) · [078 Bench2Drive](078-bench2drive.md) · [主书第 11 章](../book/index.md#chapter-11)
+# 098 自动驾驶论文核查方法——计算图信号流、评测协议与消融归因
 
 一篇自动驾驶顶会论文宣称“提出全新的端到端架构，在闭环与开环基准上全面刷新 SOTA，碰撞率大幅下降 $24\%$”。面对满页华丽的架构框图与加粗表格，如果只背下模块缩写和结论摘要，极易被表面数字带偏：所谓“端到端”可能在推理期偷偷用了后处理轨迹优化器；所谓“闭环”里街上的行人可能根本不会躲车；所谓“提升 $5$ 个点”可能混杂了换骨干网、加数据和跳过崩溃路线三项改动。
 
@@ -45,21 +43,12 @@ open_loop_detections_types:
 
 ## 三、第三本账：精读消融原表——同一改动下两个指标为何反向打架？
 
-直接核对端到端经典工作 **UniAD**（arXiv `2212.10156v2`，物理 PDF 第 8 页，Table 10 规划消融实验原表）[1]，重点观察表格最后两行（第 3 行无 `Occ. Optim.` vs 第 4 行加入基于预测占用栅格的推理期轨迹后处理优化 `Occ. Optim.`，看 $3\text{ s}$ 列）：
+消融表最容易被草草扫过的是“主指标加粗上升、副指标悄悄退步”的物理权衡。以端到端经典工作 **UniAD**（arXiv `2212.10156v2`，物理第 8 页 Table 10，原表裁切与全栈模块精读见 [065 UniAD](065-uniad.md)）[1] 为例：对比最后两行（第 3 行无 `Occ. Optim.` vs 第 4 行开启推理期占用场排斥优化）在 $3\text{ s}$ 列的变化，**开环轨迹 L2 误差反而从 $1.76\text{ m}$ 上升到 $1.81\text{ m}$（$+0.05\text{ m}$）**，而**开环碰撞率从 $1.39\%$ 下降到 $1.05\%$（绝对下降 $0.34\text{ pp}$，相对降幅 $24.46\%$）**。
 
-![UniAD v2 Table 10：规划消融原表](../assets/uniad-v2-table10.webp)
-
-*图源：UniAD（arXiv:2212.10156v2）物理第 8 页 Table 10 [1]。*
-
-把这两行在 $3\text{ s}$ 时域（以及表格平均值列）上的变化拉出来逐格验算：
-
-- **开环轨迹 L2 位移误差（越低越贴近人类原录像轨迹）**：$3\text{ s}$ 处从 $1.76\text{ m}$ 上升到 **$1.81\text{ m}$**（误差**变大了 $+0.05\text{ m}$**，平均 L2 也从 $1.02\text{ m}$ 微升至 $1.03\text{ m}$）；
-- **开环碰撞率（Collision Rate，越低越少与真值障碍物框重叠）**：$3\text{ s}$ 处从 $1.39\%$ 下降到 **$1.05\%$**（绝对下降 $0.34$ 个百分点，相对降幅为 $\frac{1.39 - 1.05}{1.39} \approx \mathbf{24.46\%}$）。
-
-这张原表是训练严谨科研眼光的绝佳标本：
-1. **指标间的物理权衡（Trade-off）**：为什么碰撞率降了，L2 误差反而变差了？因为 `Occ. Optim.` 在推理期把网络直出的轨迹往预测占用障碍物的反方向推开了一截——这一推成功避开了部分贴身擦碰（碰撞率 $-24.46\%$），但自然也就偏离了原录像里人类老司机贴着障碍物滑过去的原始轨迹（开环 L2 $+0.05\text{ m}$）。它直观证明了**开环 L2 模仿误差更小不等于更安全**（详见 [003](003-evaluation-loops.md)）。
-2. **严锁归因范围**：这一行的收益百分之百来自“在推理期启用占用场排斥优化器”这一后处理步骤，**不能越界归因为“联合训练让骨干网特征更强”**；更不能把 nuScenes 开环回放上 $3\text{ s}$ 框重叠率相对下降 $24.46\%$，偷换成“实车上路交通事故减少 $24.46\%$”。
-3. **警惕多变量捆绑消融（Confounded Ablation）**：若另一篇论文中模型 B 比基线 A 总分涨了 $+5.0$ 分，但仔细核对实现细节发现 B 同时把图像分辨率翻倍、换了更大的视觉骨干网、多训了 $24$ 个 epoch 并加了新规划头，那么这 $+5.0$ 分绝对不能全记在新规划头账上——没有控制单变量（Ceteris Paribus）的对比只能证明整包工程配方更强，不能支撑单一机制的因果有效性。
+核对任何消融表都应套用三条归因铁律：
+1. **看懂指标间的物理权衡（Trade-off）**：`Occ. Optim.` 在推理期把规划轨迹从预测障碍物边缘推开了一段安全余量，因此偏离了原录像里人类贴边滑过的轨迹（L2 $+0.05\text{ m}$），换来了几何重叠碰撞率显著下降——它直观证明了**开环 L2 更小不等于更安全**（详见 [003](003-evaluation-loops.md)）。同理在 [ReCogDrive](../papers/recogdrive.md) Table 3 中，DiffGRPO 拉高综合分 PDMS（$+4.3$）与进度 EP（$+6.4$），无责任碰撞子分 NC 却微降 $0.2$。
+2. **严锁归因位置与外推边界**：UniAD 这一行的收益来自推理期后处理优化器，**不能越界归因为“联合训练让骨干网特征更强”**；更不能把 nuScenes 开环回放上 $3\text{ s}$ 框重叠率相对下降 $24.46\%$，偷换成“实车上路交通事故减少 $24.46\%$”。
+3. **警惕多变量捆绑消融（Confounded Ablation）**：若模型 B 比基线 A 总分涨了 $+5.0$ 分，但仔细核对实现发现 B 同时把图像分辨率翻倍、换了更大的视觉骨干网、多训了 $24$ 个 epoch 并加了新规划头，那么这 $+5.0$ 分绝对不能全记在新规划头账上——没有控制单变量（Ceteris Paribus）的对比只能证明整包工程配方更强，不能支撑单一机制的因果有效性。
 
 ---
 
@@ -87,8 +76,10 @@ open_loop_detections_types:
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Yihan Hu et al. *Planning-oriented Autonomous Driving (UniAD)*, CVPR 2023 (arXiv:2212.10156v2), §4.3, p. 8, Table 10. https://arxiv.org/pdf/2212.10156v2 （站内全文精读见 [065 UniAD](065-uniad.md)。）
 - **[2]** Motional. `nuplan-devkit` Fixed Commit `e924167`, `nuplan/planning/script/config/simulation/observation/idm_agents_observation.yaml`. https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/config/simulation/observation/idm_agents_observation.yaml （核对 `open_loop_detections_types` 将行人、护栏、锥桶列为非响应式开环回放对象的底层配置。）
 - **[3]** Thinklab-SJTU. `Bench2Drive` Fixed Commit `7ec25d1`, `tools/ability_benchmark.py`. https://github.com/Thinklab-SJTU/Bench2Drive/blob/7ec25d1c9f7522d923ce5f3420986cef1cb2d956/tools/ability_benchmark.py （核对缺失路线跳过逻辑与各能力维度等权均值聚合公式。）
+
+关联阅读：[003 回放与闭环](003-evaluation-loops.md) · [065 UniAD](065-uniad.md) · [077 nuPlan 评测剖析](077-nuplan.md) · [078 Bench2Drive](078-bench2drive.md) · [主书第 11 章](../book/index.md#chapter-11) · [返回百篇总目录](../catalog.md)

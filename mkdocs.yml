@@ -56,23 +56,18 @@ markdown_extensions:
 extra_css:
   - stylesheets/extra.css
 extra_javascript:
-  - https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js
+  - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 nav:
   - 首页与导览:
       - 技术全景与选读路线: index.md
       - 核心术语与量纲速查: glossary.md
-      - 编写与核验规范: contributing.md
   - 十二章主线与算例:
       - 十二章系统导论: book/index.md
       - 端到端手算算例:
           - 从相机像素到制动反馈: examples/observation-to-control.md
           - 九参数网络前向与反向传播: examples/neural-network-training.md
-          - 从图像注意力到扩散策略训练: examples/from-input-to-paper.md
-      - 数学与建模基础:
-          - 时空坐标、刚体变换与概率估计: foundations/math-and-state.md
-          - 网络训练、注意力与端到端架构: foundations/models-and-papers.md
-          - 经典基石与前沿对读 (DAgger / DDPM / World Models): foundations/foundations-to-frontiers.md
+          - 图像块注意力与规划头梯度手算: examples/from-input-to-paper.md
       - 六个工程现场定量推演:
           - 六个现场问题总览: foundations/business/index.md
           - "1 紧急制动：时延预算与停车距离": foundations/business/01-braking.md

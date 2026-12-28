@@ -1,4 +1,4 @@
-# 自动驾驶 078：Bench2Drive——传感器闭环、长路线指数惩罚坍缩与多能力原子化评测
+# 078 Bench2Drive——传感器闭环、长路线指数惩罚坍缩与多能力原子化评测
 
 `nuPlan` 解决了规划器的闭环反馈，但不测原始环视相机图像；`CARLA Leaderboard v2` 虽然从多相机和激光雷达开始跑传感器到控制全闭环，却把几十个极端高难交互场景全塞进单条 **$7\text{–}10\text{ km}$ 的超长路线**里，再乘以指数衰减的违规惩罚——结果全球参赛队伍的综合驾驶分统统被压在 **$10$ 分以下（满分 $100$）**，方差极大，且各队自己造私有训练数据导致算法优劣根本没法公平对比。
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 为什么 $10\text{ km}$ 长路线会让指数惩罚指标失去区分度？
+## 一、为什么 $10\text{ km}$ 长路线会让指数惩罚指标失去区分度？
 
 在 CARLA 与 Bench2Drive（`statistics_manager.py`）中，单条路线 $i$ 的**驾驶综合分（Driving Score, $\text{DS}_i$）**定义为路线完成百分比 $R_i \in [0, 100]$ 乘以累计违规衰减因子 $P_i \in (0, 1]$：
 
@@ -29,7 +29,7 @@ $$
 
 ---
 
-## 2. 传感器到控制闭环接口与 `Bench2Drive` 源码计分细节
+## 二、传感器到控制闭环接口与 `Bench2Drive` 源码计分细节
 
 沿固定提交（`7ec25d1`）核查评测器执行链，从相机曝光到打出“五大能力分”共经过四个关键代码环节：
 
@@ -56,7 +56,7 @@ $$
 
 ---
 
-## 3. 原论文基准实测对读：开闭环倒挂与多能力短板真相
+## 三、原论文基准实测对读：开闭环倒挂与多能力短板真相
 
 对照 Bench2Drive 原论文（NeurIPS 2024, [arXiv:2406.03877](https://arxiv.org/abs/2406.03877), 物理第 9 页 Table 3 & Table 4，统一在 base 1000-clip 子集训练并在 220 条闭环路线实测），四组数字直接揭示了当前端到端自动驾驶的真实水位：
 
@@ -76,11 +76,12 @@ $$
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **Bench2Drive 原论文**：Xiaosong Jia et al., *Bench2Drive: Towards Multi-Ability Benchmarking of Closed-Loop End-To-End Autonomous Driving*, NeurIPS 2024 Datasets and Benchmarks Track, [arXiv:2406.03877](https://arxiv.org/abs/2406.03877)（§1–3 基准设计与传感器规格、Table 1 基准横比、Table 3–4 开闭环与五项能力受控对比）。
 - **固定提交评测仓库源码**（Thinklab-SJTU/Bench2Drive commit `7ec25d1c9f7522d923ce5f3420986cef1cb2d956`）：
     - [`autonomous_agent.py`](https://github.com/Thinklab-SJTU/Bench2Drive/blob/7ec25d1c9f7522d923ce5f3420986cef1cb2d956/leaderboard/leaderboard/autoagents/autonomous_agent.py)、[`sensor_interface.py`](https://github.com/Thinklab-SJTU/Bench2Drive/blob/7ec25d1c9f7522d923ce5f3420986cef1cb2d956/leaderboard/leaderboard/envs/sensor_interface.py)、[`scenario_manager.py`](https://github.com/Thinklab-SJTU/Bench2Drive/blob/7ec25d1c9f7522d923ce5f3420986cef1cb2d956/leaderboard/leaderboard/scenarios/scenario_manager.py)（帧同步闭环与 4000-tick 上限）；
     - [`statistics_manager.py`](https://github.com/Thinklab-SJTU/Bench2Drive/blob/7ec25d1c9f7522d923ce5f3420986cef1cb2d956/leaderboard/leaderboard/utils/statistics_manager.py)（乘性惩罚系数 `0.5/0.6/0.7/0.8` 与完成状态）；
     - [`ability_benchmark.py`](https://github.com/Thinklab-SJTU/Bench2Drive/blob/7ec25d1c9f7522d923ce5f3420986cef1cb2d956/tools/ability_benchmark.py) 与 [`efficiency_smoothness_benchmark.py`](https://github.com/Thinklab-SJTU/Bench2Drive/blob/7ec25d1c9f7522d923ce5f3420986cef1cb2d956/tools/efficiency_smoothness_benchmark.py)（严格无违规成功定义、`Traffic_Signs` 局部路口豁免、缺失路线分母跳过与 20 帧分段平滑度）。
-- **关联章节**：[十二章导论 · 第十章](../book/index.md#chapter-10) · [ReCogDrive 精读](../papers/recogdrive.md) · [075 场景覆盖](075-scenario-coverage.md) · [076 仿真保真](076-simulation-fidelity.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第十章](../book/index.md#chapter-10) · [ReCogDrive 精读](../papers/recogdrive.md) · [075 场景覆盖](075-scenario-coverage.md) · [076 仿真保真](076-simulation-fidelity.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [返回百篇总目录](../catalog.md)

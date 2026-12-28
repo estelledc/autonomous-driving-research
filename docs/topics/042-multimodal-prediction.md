@@ -106,5 +106,5 @@ flowchart LR
 
 ---
 
-- **对应导论章节**：[第五章 别人接下来会怎么走：预测与交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
+- **对应导论章节**：[主书第 5 章：运动预测与多智能体交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
 - **上一篇**：[041 运动学预测：恒速、加速度与转弯](041-kinematic-prediction.md) · **下一篇**：[043 意图与目标：从线索到目标条件轨迹](043-intent-goals.md) · [返回百篇总目录](../catalog.md)

@@ -1,6 +1,4 @@
-# 自动驾驶 100：全栈系统总图——穿过遮挡、交互与施工场景的约束链
-
-> 全站索引入口：[百篇专题总目录](../catalog.md) · [十二章系统导论](../book/index.md#chapter-01) · [核心术语与量纲速查](../glossary.md) · [001 遮挡行人全景](001-occlusion.md)
+# 100 全栈系统总图——穿过遮挡、交互与施工场景的约束链
 
 走完前面 99 篇专题，很容易把自动驾驶记成一堆彼此割裂的零件：针孔相机矩阵、卡尔曼增益、BEV 空间交叉注意力、扩散轨迹去噪、MPC 滚动二次规划、INT8 仿射量化、泊松置信区间、单车每收费公里毛利。
 
@@ -72,27 +70,14 @@ flowchart TD
 
 ---
 
-## 三、百篇专题十模块按需检索地图
-
-本站所有专题均无阅读顺序捆绑，遇到具体工程或论文问题时直接按模块切入：
-
-| 模块编号与主题 | 核心解决的技术矛盾 | 代表切入专题 |
-|---|---|---|
-| **一、场景建模与系统边界（001–010）** | 遮挡盲区、双向交互、开闭环反馈、车身扫掠包络与运行设计域 ODD 契约 | [001 遮挡全景](001-occlusion.md) · [003 回放与闭环](003-evaluation-loops.md) · [010 ODD](010-odd.md) |
-| **二、传感器物理与时空同步（011–020）** | 相机透视丢深度、激光 ToF 与运动畸变、毫米波径向多普勒、外参标定与协方差传播 | [011 相机成像](011-camera.md) · [015 内外参标定](015-calibration.md) · [016 时间同步](016-time-sync.md) |
-| **三、三维感知与场景表征（021–030）** | 2D/3D 检测跟踪、车道拓扑、BEV 前后向投影、三态三维占用（Occupancy）与场景流 | [022 三维检测](022-detection-3d.md) · [026 BEV 表征](026-bev.md) · [028 Occupancy](028-occupancy.md) |
-| **四、状态估计、定位与建图（031–040）** | GNSS/IMU/轮速积分漂移、卡尔曼滤波、因子图优化、高精地图 vs 在线无图与定位保护界 | [034 卡尔曼滤波](034-kalman-filter.md) · [035 因子图](035-factor-graph.md) · [039 无图驾驶](039-mapless-driving.md) |
-| **五、运动预测与多车交互（041–050）** | 运动学基线、多模态 WTA 损失、地图/动作条件预测、博弈均衡与事后 $\text{minADE}_K$ 陷阱 | [042 多模态预测](042-multimodal-prediction.md) · [046 动作条件预测](046-action-conditioned-prediction.md) · [050 预测规划耦合](050-prediction-planning-coupling.md) |
-| **六、运动规划与车辆控制（051–060）** | 搜索/采样/数值优化规划、时空走廊、非完整单轨动力学、PID/Stanley 与滚动 MPC | [054 优化规划](054-optimization-planning.md) · [057 车辆模型](057-vehicle-models.md) · [059 MPC 控制](059-model-predictive-control.md) |
-| **七、模仿/强化学习与端到端架构（061–070）** | 模仿学习复合误差、闭环强化学习、BEVFormer / UniAD / VAD / 驾驶 VLA 与世界模型 | [062 分布偏移](062-policy-distribution-shift.md) · [065 UniAD](065-uniad.md) · [069 驾驶 VLA](069-vlm-vla.md) |
-| **八、闭环仿真与安全评测（071–080）** | 碰撞/TTC/进度/舒适度指标、nuPlan 与 Bench2Drive 源码机制、安全案例、ISO 26262 与 SOTIF | [072 TTC 推导](072-ttc.md) · [077 nuPlan](077-nuplan.md) · [080 功能安全与 SOTIF](080-functional-safety-sotif.md) |
-| **九、数据闭环与车端实时工程（081–090）** | 触发器偏差、4D 自动标注、防泄漏切分、INT8/FP8 量化与带宽、端到端结果年龄、看门狗 MRM 与远程协助 | [083 4D 自动标注](083-labeling.md) · [086 车端推理与量化](086-onboard-inference.md) · [088 最小风险降级](088-degradation.md) |
-| **十、安全统计、法规 ODD 与商业落地（091–100）** | SAE L2–L4 与 TOR 预算、Waymo 泊松区间、MPI 辛普森悖论、准入法规、Robotaxi 单位经济账本与红队证伪 | [092 Waymo 统计](092-waymo-safety-statistics.md) · [093 MPI 辛普森悖论](093-tesla-supervision-statistics.md) · [096 单位经济账本](096-unit-economics.md) |
+按模块或问题编号直达全部 100 篇专题，见 [百篇专题总目录](../catalog.md)；符号与量纲查阅见 [核心术语与量纲速查](../glossary.md)。
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** The Autoware Foundation. *Autoware Architecture v1 — Planning & Control Component Interfaces (`route`, `path`, `trajectory`, and fail-safe gate)*. https://docs.autoware.org/main/design/autoware-architecture-v1/components/planning/
 - **[2]** Waymo LLC. *Safe to Deploy: Evaluating Readiness Across Software Updates, New Regions, and Vehicle Platforms*, 2025-06-16. https://waymo.com/blog/2025/06/safe-to-deploy/
 - **[3]** NHTSA. *Automated Vehicles for Safety — SAE J3016 Levels of Driving Automation*. https://www.nhtsa.gov/vehicle-safety/automated-vehicle-safety
+
+关联阅读：[百篇专题总目录](../catalog.md) · [十二章系统导论](../book/index.md#chapter-01) · [核心术语与量纲速查](../glossary.md) · [001 遮挡行人全景](001-occlusion.md)

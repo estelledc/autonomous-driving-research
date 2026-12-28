@@ -1,4 +1,4 @@
-# 自动驾驶 062：策略分布偏移——复合误差 $\mathcal{O}(T^2\epsilon)$、DAgger 与纠偏数据
+# 062 策略分布偏移——复合误差 $\mathcal{O}(T^2\epsilon)$、DAgger 与纠偏数据
 
 哪怕天气、道路和相机标定与训练集一模一样，一个在人类驾驶录像上验证误差极低的行为克隆模型，一旦自己接管方向盘，往往在十几秒内就会越偏越远直至冲出车道。
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 为什么专家数据上的零误差不等于闭环会纠偏？
+## 一、为什么专家数据上的零误差不等于闭环会纠偏？
 
 用一维横向位置动力学极简反例，就能看穿离线监督误差的盲区。设离散时间步长下，车辆横向偏离车道中心的误差为 $e_t\text{ [m]}$，控制动作为横向位移修正量 $u_t\text{ [m]}$，状态转移方程为：
 
@@ -29,7 +29,7 @@ $$
 
 ---
 
-## 2. 复合误差上界：从 $\mathcal{O}(T\epsilon)$ 到 $\mathcal{O}(T^2\epsilon)$ 的数学推演
+## 二、复合误差上界：从 $\mathcal{O}(T\epsilon)$ 到 $\mathcal{O}(T^2\epsilon)$ 的数学推演
 
 设有限时域共有 $T$ 个控制步（例如 $10\text{ Hz}$ 控制频率下行驶 $10\text{ s}$，对应 $T = 100$ 步）。记第 $t$ 步策略 $\pi$ 访问的状态分布为 $d_\pi^t$，全程平均状态分布为 $d_\pi = \frac{1}{T}\sum_{t=1}^T d_\pi^t$；单步任务代价 $C(s, a) \in [0, 1]$，累积期望代价 $J(\pi) = \sum_{t=1}^T \mathbb{E}_{s \sim d_\pi^t}[C(s, \pi(s))]$。
 
@@ -67,7 +67,7 @@ $$
 
 ---
 
-## 3. DAgger：在学习策略自己的轨迹上向专家要答案
+## 三、DAgger：在学习策略自己的轨迹上向专家要答案
 
 要砍掉 $T^2$ 项，训练分布必须对齐策略真实访问的分布 $d_\pi$。Ross et al.（AISTATS 2011, §3 Algorithm 3.1）提出的 **DAgger（Dataset Aggregation）** 通过迭代交互改变数据采集分布：
 
@@ -95,7 +95,7 @@ flowchart LR
 
 ---
 
-## 4. 自动驾驶中的四类离线/仿真纠偏替代方案
+## 四、自动驾驶中的四类离线/仿真纠偏替代方案
 
 在真实城市道路上，不可能让未收敛的神经网络故意把真车开向护栏、再请人类安全员实时标注方向盘转角。自动驾驶工程因此发展出四条不依赖实车危险试错的纠偏路径：
 
@@ -108,9 +108,10 @@ flowchart LR
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **DAgger 与复合误差证明**：Stéphane Ross, Geoffrey J. Gordon, J. Andrew Bagnell, *A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning*, AISTATS 2011, [arXiv:1011.0686v3](https://arxiv.org/pdf/1011.0686v3)（§2.1 Theorem 2.1 二次误差界、§2.2 Theorem 2.2 可恢复性常数 $u$、§3 Algorithm 3.1 与 Theorem 3.1–3.4）。
 - **转向扰动恢复与图像增强区分**：Felipe Codevilla et al., *End-to-end Driving via Conditional Imitation Learning*, ICRA 2018, [arXiv:1710.02410v2](https://arxiv.org/abs/1710.02410v2)（§IV-C Ornstein-Uhlenbeck 转向噪声注入与纠正标签、§IV-D 外观增强）。
 - **合成最坏偏离轨迹**：Mayank Bansal, Alex Krizhevsky, Abhijit Ogale, *ChauffeurNet: Learning to Drive by Imitating the Best and Synthesizing the Worst*, RSS 2019, [arXiv:1812.03079](https://arxiv.org/abs/1812.03079)（在专家轨迹上注入均匀位姿扰动并施加碰撞/道路几何损失）。
-- **关联章节**：[十二章导论 · 第八章](../book/index.md#chapter-08) · [061 模仿学习](061-imitation-learning.md) · [FIVE-VLA 行动特征记忆](../papers/five-vla.md) · [063 强化学习与后训练](063-reinforcement-learning.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第八章](../book/index.md#chapter-08) · [061 模仿学习](061-imitation-learning.md) · [FIVE-VLA 行动特征记忆](../papers/five-vla.md) · [063 强化学习与后训练](063-reinforcement-learning.md) · [返回百篇总目录](../catalog.md)

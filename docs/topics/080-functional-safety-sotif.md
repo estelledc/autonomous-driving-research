@@ -1,4 +1,4 @@
-# 自动驾驶 080：功能安全（ISO 26262）与预期功能安全（ISO 21448 SOTIF）——ASIL 分级与四象限风险收敛
+# 080 功能安全（ISO 26262）与预期功能安全（ISO 21448 SOTIF）——ASIL 分级与四象限风险收敛
 
 前方斑马线有行人横穿，自动驾驶汽车没有及时刹停。调取黑匣子日志后，可能查出两种性质完全不同的物理真相：
 
@@ -9,7 +9,7 @@
 
 ---
 
-## 1. ISO 26262 功能安全：HARA 危害分析、ASIL A–D 分级与独立冗余
+## 一、ISO 26262 功能安全：HARA 危害分析、ASIL A–D 分级与独立冗余
 
 ISO 26262（2018 版）的核心逻辑是：电子电气硬件总会老化或受宇宙射线翻转比特，复杂软件总可能藏有接口或并发缺陷；系统必须通过**危害分析与风险评估（HARA）**定出安全完整性等级，再用架构冗余、错误检测码与开发流程把由故障引发的不合理风险压到可接受水平以下。
 
@@ -31,7 +31,7 @@ ISO 26262（2018 版）的核心逻辑是：电子电气硬件总会老化或受
 
 ---
 
-## 2. ISO 21448 预期功能安全（SOTIF）：四象限场景空间与风险迁移闭环
+## 二、ISO 21448 预期功能安全（SOTIF）：四象限场景空间与风险迁移闭环
 
 即使整车拿到了最高等级的 ASIL D 硬件与软件认证（故障率为 $0$），自动驾驶依然会在下面两类 **SOTIF 问题**上撞车（ISO 21448:2022）：
 1. **功能规格不足（Specification Insufficiency）**：设计师写规则或定需求时根本漏想了现实世界的某种合法/常见情况（例如纵向跟车规格只定义了“跟随本车道中心线以内的前车”，没写邻道大卡车压线借道半个车身时怎么办；或没规定遇到拉着一车锥桶往前开的工程皮卡不能原地急刹死锁）；
@@ -83,7 +83,7 @@ flowchart LR
 
 ---
 
-## 3. 真实事故中的多标准耦合：别用单一标签掩盖复合根因
+## 三、真实事故中的多标准耦合：别用单一标签掩盖复合根因
 
 在实车事故复盘与整车安全案例（[079 安全案例](079-safety-case.md)）汇总时，必须把三大安全标准的边界既分清又接拢：
 
@@ -100,8 +100,9 @@ flowchart LR
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **ISO 26262 功能安全标准范围**：ISO, [*ISO 26262-1:2018 Road vehicles — Functional safety — Part 1: Vocabulary*](https://www.iso.org/standard/68383.html) 与 [*ISO 26262-3:2018 Part 3: Concept phase*](https://www.iso.org/standard/68385.html)（电子电气系统异常行为危害定义、概念阶段对象定义及 HARA $S/E/C \to \text{ASIL}$ 风险分级框架，明确标称性能不足不属于本标准范围）。
 - **ISO 21448 预期功能安全标准与四象限综述**：ISO, [*ISO 21448:2022 Road vehicles — Safety of the intended functionality (SOTIF)*](https://www.iso.org/standard/77490.html)（规格不足、性能局限、触发条件、合理可预见误用、Area 1–4 场景四象限及网络安全排除边界）；systematic review 核对见 *A Systematic Literature Review on Safety of the Intended Functionality (SOTIF) for Automated Driving Systems*（2025，§2 Area 1–4 已知/未知安全与危险场景四区域定义及风险消减目标）。
-- **关联章节**：[十二章导论 · 第十二章](../book/index.md#chapter-12) · [010 ODD](010-odd.md) · [048 分布外行为](048-ood-behavior.md) · [079 安全案例](079-safety-case.md) · [088 故障降级](088-degradation.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第十二章](../book/index.md#chapter-12) · [010 ODD](010-odd.md) · [048 分布外行为](048-ood-behavior.md) · [079 安全案例](079-safety-case.md) · [088 故障降级](088-degradation.md) · [返回百篇总目录](../catalog.md)

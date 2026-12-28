@@ -1,6 +1,4 @@
-# 自动驾驶 083：4D 自动标注——离线多帧几何重建与伪标签噪声传播
-
-> 相关专题：[022 三维检测](022-detection-3d.md) · [023 多目标跟踪](023-tracking.md) · [081 数据闭环](081-data-loop.md) · [084 数据切分](084-data-splits.md)
+# 083 4D 自动标注——离线多帧几何重建与伪标签噪声传播
 
 在 $60\text{ m}$ 外被公交车挡住半截的轿车，单帧 $64$ 线激光雷达打在露出的车头上只有不到 $10$ 个稀疏点。单看这一帧，连熟练标注员也猜不准车身总长是 $4.2\text{ m}$ 还是 $5.0\text{ m}$；据 Auto4D 统计，纯人工逐帧精标一段 $25\text{ s}$、$10\text{ Hz}$ 的复杂交通点云序列耗时超过 $10$ 小时 [1]。如果直接拿车端单帧检测器输出的伪标签去训练下一代模型，同一辆车在前后两帧的框长会在 $4.0\text{ m}$ 与 $4.7\text{ m}$ 之间剧烈跳变，航向角甚至发生 $180^\circ$ 翻转。
 
@@ -80,9 +78,11 @@ $$\tilde{y}_i = y_i + b + \epsilon_i$$
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Bin Yang, Min Bai, Ming Liang, Wenyuan Zeng, Raquel Urtasun. *Auto4D: Learning to Label 4D Objects from Sequential Point Clouds*, ICCV 2021 (arXiv:2101.06586v2), §I, §III-B/C, Fig. 2, Table I. （核对人工标注耗时、刚体尺寸分支、最近角点对齐 Corner-Align 与 Car4D $\text{IoU}\ge 0.9$ 实验数据。）
 - **[2]** Anqi Joyce Yang, Sergio Casas, Nikita Dvornik et al. *LabelFormer: Object Trajectory Refinement for Offboard Perception from LiDAR Point Clouds*, CoRL 2023 (arXiv:2311.01444v1), §3.2, §4–§5, Table 1–3. （核对逐帧编码 + ALiBi 全轨迹自注意力架构、AV2/Highway 精修与下游检测收益，以及无法修复离散漏检/ID 交换的局限说明。）
 - **[3]** Motional. *nuScenes Annotator Instructions*, `nuscenes-devkit` official repository. https://github.com/nutonomy/nuscenes-devkit/blob/master/docs/instructions_nuscenes.md （核对侧后视镜排除、随身物品纳入及全景可见性标注规范。）
 - **[4]** Argoverse 2. *Sensor Dataset Amodal 3D Cuboid Specification*. https://www.argoverse.org/av2.html （核对完整体框序列拟合及开关车门等非刚体形变边界。）
+
+关联阅读：[022 三维检测](022-detection-3d.md) · [023 多目标跟踪](023-tracking.md) · [081 数据闭环](081-data-loop.md) · [084 数据切分](084-data-splits.md) · [返回百篇总目录](../catalog.md)

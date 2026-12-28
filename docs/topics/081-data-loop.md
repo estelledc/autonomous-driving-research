@@ -1,6 +1,4 @@
-# 自动驾驶 081：数据闭环——从道路长尾失效到独立能力证据
-
-> 相关专题：[062 策略分布偏移](062-policy-distribution-shift.md) · [075 场景覆盖](075-scenario-coverage.md) · [079 安全案例](079-safety-case.md) · [082 场景挖掘](082-scenario-mining.md) · [主书第 12 章](../book/index.md#chapter-12)
+# 081 数据闭环——从道路长尾失效到独立能力证据
 
 一辆公交车停靠在路边站台，行人从车头遮挡处突然迈入车道，自车减速偏晚。工程团队把这段 20 秒的录像捞回来、补上三维框标签、微调出一版新模型，回放原片段时模型提前 0.5 秒检出了行人。这件事算解决了吗？
 
@@ -99,8 +97,10 @@ $$R_{\text{road}}(\theta) = \sum_{c=1}^{C} p_{\text{road}}(c)\, e_\theta(c) = \s
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Waymo LLC. *Waymo's Collision Avoidance Testing (CAT) Methodology*, Waymo Safety Blog, 2022-12-14. https://waymo.com/blog/2022/12/waymos-collision-avoidance-testing/ （核对场景库三大来源：实车驾驶记录、人类事故数据与 ODD 专家构造，以及实采事件转参数化闭环仿真比较机制。）
 - **[2]** Nithya Sambasivan et al. *“Everyone wants to do the model work, not the data work”: Data Cascades in High-Stakes AI*, ACM CHI 2021 / Google Research Blog, 2021-06-04. https://research.google/blog/data-cascades-in-machine-learning/ （核对上游采集、标定与标注口径变更向下游累积放大的级联效应。）
 - **[3]** Waymo Open Dataset. *About the Waymo Open Dataset*. https://waymo.com/open/about/ （核对公开研究集仅占内部训练数据子集、含人工与自动混合记录、不直接代表生产车队安全评价的边界声明。）
+
+关联阅读：[062 策略分布偏移](062-policy-distribution-shift.md) · [075 场景覆盖](075-scenario-coverage.md) · [079 安全案例](079-safety-case.md) · [082 场景挖掘](082-scenario-mining.md) · [主书第 12 章](../book/index.md#chapter-12) · [返回百篇总目录](../catalog.md)

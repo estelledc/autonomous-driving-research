@@ -1,6 +1,4 @@
-# 自动驾驶 087：端到端全链路时延——曝光到制动的结果年龄、排队积压与时钟对齐
-
-> 相关专题：[016 时间同步](016-time-sync.md) · [058 轨迹跟踪](058-trajectory-tracking.md) · [086 车端推理](086-onboard-inference.md) · [088 最小风险策略与降级](088-degradation.md)
+# 087 端到端全链路时延——曝光到制动的结果年龄、排队积压与时钟对齐
 
 车端监控大盘上，相机驱动、BEV 感知、运动规划和 MPC 控制四个模块全都绿灯显示“稳定运行在 $20\text{ Hz}$（每 $50\text{ ms}$ 输出一帧）”。然而在 $90\text{ km/h}$（$25\text{ m/s}$）的高速实测中，面对前车急刹，车辆却足足盲开了 $7.0\text{ m}$ 才建立起有效减速度。
 
@@ -88,8 +86,10 @@ $$\Delta t_{\text{age}} = t_{\text{act}} - t_{\text{capture}} = \frac{\Delta t_{
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Open Robotics. *About Quality of Service Settings (`KEEP_LAST`, `Deadline`, `Lifespan`, `SensorDataQoS`)*, ROS 2 Official Documentation (`ros2_documentation` commit `8281194`). https://github.com/ros2/ros2_documentation/blob/82811942ac9577dea68689ffc505de7940677553/source/ROS-Framework/interfaces/topics/About-Quality-of-Service-Settings.rst
 - **[2]** Open Robotics. *About Executors (Wait-set scheduling semantics & priority inversion limits)*, ROS 2 Official Documentation (`ros2_documentation` commit `8281194`). https://github.com/ros2/ros2_documentation/blob/82811942ac9577dea68689ffc505de7940677553/source/ROS-Framework/client-libraries/About-Executors/About-Executors.rst
 - **[3]** Tully Foote et al. *Clock and Time in ROS 2 (`SYSTEM_TIME`, `STEADY_TIME`, `ROS_TIME`)*, ROS 2 Design Articles. https://design.ros2.org/articles/clock_and_time.html
+
+关联阅读：[016 时间同步](016-time-sync.md) · [058 轨迹跟踪](058-trajectory-tracking.md) · [086 车端推理](086-onboard-inference.md) · [088 最小风险策略与降级](088-degradation.md) · [返回百篇总目录](../catalog.md)

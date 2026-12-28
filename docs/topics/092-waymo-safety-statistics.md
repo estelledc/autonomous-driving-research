@@ -1,6 +1,4 @@
-# 自动驾驶 092：Waymo 安全报告统计核验——里程曝光率、泊松置信区间与人类基准对齐
-
-> 相关专题：[071 碰撞指标](071-collision-metrics.md) · [075 场景覆盖](075-scenario-coverage.md) · [091 SAE L2/L3/L4 职责边界](091-product-roles.md) · [093 辅助驾驶 MPI 与辛普森悖论](093-tesla-supervision-statistics.md)
+# 092 Waymo 安全报告统计核验——里程曝光率、泊松置信区间与人类基准对齐
 
 新闻标题常把自动驾驶安全报告浓缩成一句“严重事故率比人类司机下降 $94\%$”。要判断这个百分比究竟有多硬、边界在哪里，不能只看公关海报上的柱状图，而必须回到原始汇总表，把**分子事件口径、分母无安全员里程暴露量、小样本泊松置信区间（Confidence Interval）以及人类基准碰撞率的校准假设**逐项拆开验算。
 
@@ -98,9 +96,11 @@ $$\mu_L = \frac{1}{2}\,\chi^2_{\alpha/2,\; 2k}, \qquad \mu_U = \frac{1}{2}\,\chi
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Waymo LLC. *Waymo Safety Impact Data Hub (Data through March 2026)*. https://waymo.com/safety/impact/
 - **[2]** Waymo LLC. *CSV1 — RO Miles per Location (`202009-202603-2022benchmark.csv`)*. https://storage.googleapis.com/waymo-uploads/files/documents/safety/safety-impact-data/CSV1%20-%20RO%20Miles%20per%20Location%20202009-202603-2022benchmark.csv （站内校验脚本：[`waymo-rate-audit.py`](../assets/waymo-rate-audit.py)。）
 - **[3]** Waymo LLC. *CSV3 — Collision Counts and Comparison to Benchmarks (`202009-202603-2022benchmark.csv`)*. https://storage.googleapis.com/waymo-uploads/files/documents/safety/safety-impact-data/CSV3%20-%20Collision%20Counts%20and%20Comparison%20to%20Benchmarks%20202009-202603-2022benchmark.csv （站内复算快照：[`waymo-rate-audit-2026-03.json`](../assets/waymo-rate-audit-2026-03.json)。）
 - **[4]** NHTSA. *Standing General Order on Crash Reporting — Data and Limitations*. https://www.nhtsa.gov/laws-regulations/standing-general-order-crash-reporting
+
+关联阅读：[071 碰撞指标](071-collision-metrics.md) · [075 场景覆盖](075-scenario-coverage.md) · [091 SAE L2/L3/L4 职责边界](091-product-roles.md) · [093 辅助驾驶 MPI 与辛普森悖论](093-tesla-supervision-statistics.md) · [返回百篇总目录](../catalog.md)

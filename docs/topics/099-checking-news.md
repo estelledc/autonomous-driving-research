@@ -1,6 +1,4 @@
-# 自动驾驶 099：技术发布与路测宣称核验——零接管置信上界、样本选择与指标量纲
-
-> 相关专题：[039 无图驾驶](039-mapless-driving.md) · [075 场景覆盖](075-scenario-coverage.md) · [092 Waymo 安全统计核验](092-waymo-safety-statistics.md) · [093 辅助驾驶 MPI 与辛普森悖论](093-tesla-supervision-statistics.md) · [094 量产辅助驾驶 ODD 边界](094-china-adas-manuals.md)
+# 099 技术发布与路测宣称核验——零接管置信上界、样本选择与指标量纲
 
 发布会与技术媒体上经常出现高度浓缩的宣传标题：“全新端到端无图大模型，晚高峰 $20\text{ km}$ 一镜到底零接管，安全性提升 $200\%$，现已全面开放”。
 
@@ -61,7 +59,9 @@ $$P(\text{至少 1 趟零接管}) = 1 - (1 - p)^M = 1 - (1 - 0.25)^{10} = 1 - 0.
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** NHTSA. *Standing General Order on Crash Reporting — Data and Limitations (Lack of VMT/ODD Normalization, Telemetry Asymmetry, and Duplicate Reports)*. https://www.nhtsa.gov/laws-regulations/standing-general-order-crash-reporting
 - **[2]** Waymo LLC. *Safe, Routine, Ready: Autonomous Driving in New Cities*, Waymo Blog, 2025-11-18. https://waymo.com/blog/2025/11/safe-routine-ready-autonomous-driving-in-new-cities/
+
+关联阅读：[039 无图驾驶](039-mapless-driving.md) · [075 场景覆盖](075-scenario-coverage.md) · [092 Waymo 安全统计核验](092-waymo-safety-statistics.md) · [093 辅助驾驶 MPI 与辛普森悖论](093-tesla-supervision-statistics.md) · [094 量产辅助驾驶 ODD 边界](094-china-adas-manuals.md) · [返回百篇总目录](../catalog.md)

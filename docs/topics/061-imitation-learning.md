@@ -1,4 +1,4 @@
-# 自动驾驶 061：模仿学习——行为克隆、多峰坍缩与因果混淆
+# 061 模仿学习——行为克隆、多峰坍缩与因果混淆
 
 人类驾驶员每天在路面上产出海量“传感器画面 + 车辆控制记录”。把人类观测当输入、人类动作当标签，用监督学习直接拟合驾驶策略，就是**行为克隆（Behavioral Cloning, BC）**。
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 1. 输入、动作接口与监督目标
+## 一、输入、动作接口与监督目标
 
 设离线示范数据集 $\mathcal{D} = \{(h_i, c_i, u_i^E)\}_{i=1}^N$ 包含 $N$ 个时间对齐的样本。策略网络 $\pi_\theta$ 的经验风险最小化目标为：
 
@@ -44,7 +44,7 @@ flowchart LR
 
 ---
 
-## 2. 多峰示范与均方误差（MSE）均值坍缩
+## 二、多峰示范与均方误差（MSE）均值坍缩
 
 在均方误差损失 $\ell(\hat{u}, u^E) = \|\hat{u} - u^E\|_2^2$ 下，单峰确定性网络的理论最优输出是标签在给定输入下的**条件期望** $\pi^*(x) = \mathbb{E}[u^E \mid x]$。一旦专家动作分布 $p(u^E \mid x)$ 呈现多峰（Multimodal），条件期望就会落入两个波峰之间的低概率危险区。
 
@@ -65,7 +65,7 @@ $$
 
 ---
 
-## 3. 因果混淆（Causal Confusion）与惯性冻结陷阱
+## 三、因果混淆（Causal Confusion）与惯性冻结陷阱
 
 即便补齐了导航指令，行为克隆在闭环测试中仍频繁出现一种反常故障：车辆在红灯前正常刹停后，**绿灯亮起却原地死锁不动**，直到超时（在文献中称为 **Inertia Problem / Copycat Problem**）。
 
@@ -91,7 +91,7 @@ Codevilla et al.（ICCV 2019, *CILRS*）与 de Haan et al.（NeurIPS 2019, *Caus
 
 ---
 
-## 4. 离线指标假象与 $\mathcal{O}(T^2 \epsilon)$ 复合误差前瞻
+## 四、离线指标假象与 $\mathcal{O}(T^2 \epsilon)$ 复合误差前瞻
 
 除多峰坍缩与因果混淆外，行为克隆在数据与评测层面还存在两重隐蔽边界：
 
@@ -100,10 +100,11 @@ Codevilla et al.（ICCV 2019, *CILRS*）与 de Haan et al.（NeurIPS 2019, *Caus
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **DAVE-2**：Mariusz Bojarski et al., *End to End Learning for Self-Driving Cars*, [arXiv:1604.07316v1](https://arxiv.org/pdf/1604.07316v1)（§2 侧向相机视点变换纠偏、§4 曲率 $1/r$ 输出定义、§5.1 车道保持片段筛选）。
 - **CIL & CILRS**：Felipe Codevilla et al., *End-to-end Driving via Conditional Imitation Learning*, ICRA 2018, [arXiv:1710.02410v2](https://arxiv.org/abs/1710.02410v2)（§III–IV 条件分支架构）；Felipe Codevilla et al., *Exploring the Limitations of Behavior Cloning for Autonomous Driving*, ICCV 2019（速度捷径导致的惯性冻结问题与速度预测正则）。
 - **Causal Confusion & DriveAdapter**：Pim de Haan, Dinesh Jayaraman, Sergey Levine, *Causal Confusion in Imitation Learning*, NeurIPS 2019；Xiaosong Jia et al., *DriveAdapter: Breaking the Coupling Barrier of Perception and Planning in End-to-End Autonomous Driving*, ICCV 2023, [arXiv:2308.00398](https://arxiv.org/abs/2308.00398)（Table 6 与 Appendix A Fig. 5 路口绿灯死锁案例）。
 - **序列复合误差理论**：Stéphane Ross, Geoffrey J. Gordon, J. Andrew Bagnell, *A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning*, AISTATS 2011, [arXiv:1011.0686v3](https://arxiv.org/pdf/1011.0686v3)（§2.1 Theorem 2.1）。
-- **关联章节**：[十二章导论 · 第八章](../book/index.md#chapter-08) · [003 回放与闭环](003-evaluation-loops.md) · [062 策略分布偏移](062-policy-distribution-shift.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第八章](../book/index.md#chapter-08) · [003 回放与闭环](003-evaluation-loops.md) · [062 策略分布偏移](062-policy-distribution-shift.md) · [返回百篇总目录](../catalog.md)

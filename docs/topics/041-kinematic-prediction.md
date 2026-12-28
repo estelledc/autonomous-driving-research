@@ -128,5 +128,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第五章 别人接下来会怎么走：预测与交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
+- **对应导论章节**：[主书第 5 章：运动预测与多智能体交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
 - **上一篇**：[040 定位完整性：误差保护界与及时告警](040-localization-integrity.md) · **下一篇**：[042 多模态预测：未来分支、概率与评价](042-multimodal-prediction.md) · [返回百篇总目录](../catalog.md)

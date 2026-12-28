@@ -1,4 +1,4 @@
-# 自动驾驶 071：碰撞指标与开环陷阱——几何相交、归责分类、分母口径与盲驾幻觉
+# 071 碰撞指标与开环陷阱——几何相交、归责分类、分母口径与盲驾幻觉
 
 读自动驾驶评测表时，最容易让人误判安全性的有两个数字：**开环测试集上的“碰撞率 $0.14\%$ / L2 误差 $0.37\text{ m}$”**，以及**闭环仿真报告里的“无责任碰撞得分（No At-Fault Collisions）$= 1.0$”**。
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 开环 L2 与开环碰撞率陷阱：为什么“直行摆烂策略”能刷出顶尖分数？
+## 一、开环 L2 与开环碰撞率陷阱：为什么“直行摆烂策略”能刷出顶尖分数？
 
 在 nuScenes 等感知导向数据集上流行的**开环规划评测（Open-loop Evaluation）**，每一帧都把车辆强行拽回人类司机的真实历史位置，让模型预测未来 $3\text{ s}$（$6$ 个时刻，$2\text{ Hz}$）的路点 $\hat{\tau}_{1:6}$，再计算两项指标：
 1. **位移误差（L2 / ADE）**：预测路点与人类专家记录路点的欧氏距离；
@@ -28,7 +28,7 @@ nuScenes 验证集中**约 $75\%$ 的片段只需顺着当前车道继续直行*
 
 ---
 
-## 2. 闭环碰撞指标五层拆解：锚定 `nuplan-devkit` 固定源码
+## 二、闭环碰撞指标五层拆解：锚定 `nuplan-devkit` 固定源码
 
 即便进入闭环仿真，报告里的“碰撞分”也不是物理事实的直接拷贝，而是经过**几何检测 $\to$ 时间采样 $\to$ 对象去重 $\to$ 归责筛选 $\to$ 阈值映射**五道程序规则加工出来的产物。以下沿 `nuplan-devkit` 固定提交（`e924167`）的实际执行代码逐层核对：
 
@@ -84,7 +84,7 @@ flowchart LR
 
 ---
 
-## 3. 分母口径：三种“碰撞率”不可混排横比
+## 三、分母口径：三种“碰撞率”不可混排横比
 
 阅读论文或安全报告中的“碰撞率”时，必须先写清分子与分母的量纲。设某策略运行 $100$ 个独立闭环场景片段（合计行驶总里程 $200\text{ km}$），其中有 $10$ 个片段发生了碰撞，累计碰撞了 $12$ 个去重目标：
 
@@ -96,11 +96,12 @@ flowchart LR
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **开环评测盲驾反例与基准对比**：Jiang-Tian Zhai et al., *Rethinking the Open-Loop Evaluation of End-to-End Autonomous Driving in nuScenes (AD-MLP)*, [arXiv:2305.10430](https://arxiv.org/abs/2305.10430)；Daniel Dauner et al., *NAVSIM: Data-Driven Non-Reactive Autonomous Vehicle Simulation and Benchmarking*, NeurIPS 2024, [arXiv:2406.15349](https://arxiv.org/abs/2406.15349)（§1–2 开环位移误差缺陷与 Figure 1）；Xiaosong Jia et al., *Bench2Drive*, NeurIPS 2024, [arXiv:2406.03877](https://arxiv.org/abs/2406.03877)（Table 3 AD-MLP 开环 vs 闭环 $0.00\%$ 成功率对照）。
 - **`nuplan-devkit` 固定提交源码**（commit `e9241677997dd86bfc0bcd44817ab04fe631405b`）：
     - [`oriented_box.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/common/actor_state/oriented_box.py)（外接圆粗筛与二维多边形 `intersects`）；
     - [`no_ego_at_fault_collisions.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/evaluation_metrics/common/no_ego_at_fault_collisions.py)（首次对象去重、五级优先级分类、`at_fault` 车道筛选与阈值评分）；
     - [`collision_utils.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/utils/collision_utils.py)（`ego_delta_v_collision` 公式与 `meters_per_second` 单位定义）。
-- **关联章节**：[十二章导论 · 第十章](../book/index.md#chapter-10) · [003 回放与闭环](003-evaluation-loops.md) · [072 TTC 与 RSS 安全距离](072-ttc.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第十章](../book/index.md#chapter-10) · [003 回放与闭环](003-evaluation-loops.md) · [072 TTC 与 RSS 安全距离](072-ttc.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [返回百篇总目录](../catalog.md)

@@ -1,6 +1,4 @@
-# 自动驾驶 088：最小风险策略（MRC）与故障降级——确定性状态机、能力矩阵与看门狗机制
-
-> 相关专题：[040 定位完整性](040-localization-integrity.md) · [079 安全案例](079-safety-case.md) · [080 功能安全与 SOTIF](080-functional-safety-sotif.md) · [087 实时链路](087-realtime-latency.md)
+# 088 最小风险策略（MRC）与故障降级——确定性状态机、能力矩阵与看门狗机制
 
 自车正以 $72\text{ km/h}$（$20\text{ m/s}$）准备向右变道，前轮刚压上右侧虚线，负责监控右后盲区的相机驱动突然卡死——糟糕的是，相机进程并没有崩溃退出，而是以 $30\text{ Hz}$ 持续重发卡死前最后一帧静态画面，并照常打上最新系统时间戳；或者端到端大模型因极端输入陷入内存抖动，单帧推理卡了 $300\text{ ms}$ 没吐出轨迹。此时如果系统只有一条粗暴规则“遇到任何故障一律向右靠边停车（Pull Over）”，车辆就会在完全看不见右后方来车的情况下盲目向右打方向，把一次单传感器故障直接演变成高速侧面碰撞。
 
@@ -92,9 +90,11 @@ Waymo 等 L4 无人驾驶架构公开配备了主备双计算平台、冗余转�
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** The Autoware Foundation. *Autoware Architecture v1 — Fail-safe Interfaces (`VehicleCmdGate`, MRM State & Behavior)*, Official Documentation. https://docs.autoware.org/main/design/autoware-architecture-v1/interfaces/ad-api/features/fail-safe/
 - **[2]** The Autoware Foundation. *`autoware_mrm_handler` System Design*, Autoware Universe Documentation. https://autowarefoundation.github.io/autoware_universe/pr-10077/system/autoware_mrm_handler/ （核对依据行为可用性、车辆模式与运动状态仲裁 `comfortable_stop` / `emergency_stop` / `pull_over` 的状态机机制。）
 - **[3]** Jonasadeo et al. *The Safety Shell: An Architecture to Handle Functional Insufficiencies in Automated Driving*, arXiv:2311.08413, 2023. （核对多异构驾驶通道互验世界模型与轨迹安全包络的运行期仲裁架构。）
 - **[4]** Waymo LLC. *Waymo Driver — Redundant Backups (Compute, Braking, Steering, Power)*. https://community.waymo.com/waymo-driver/
+
+关联阅读：[040 定位完整性](040-localization-integrity.md) · [079 安全案例](079-safety-case.md) · [080 功能安全与 SOTIF](080-functional-safety-sotif.md) · [087 实时链路](087-realtime-latency.md) · [返回百篇总目录](../catalog.md)

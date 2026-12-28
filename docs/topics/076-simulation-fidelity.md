@@ -1,4 +1,4 @@
-# 自动驾驶 076：仿真保真度与传感器重建——动力学时延、光线采样与 NeRF/3DGS 视角外推伪影
+# 076 仿真保真度与传感器重建——动力学时延、光线采样与 NeRF/3DGS 视角外推伪影
 
 一段闭环仿真演示视频里，自动驾驶车辆平顺绕过违停货车、穿过 $2.2\text{ m}$ 宽的窄巷并稳稳停在斑马线前。画面哪怕像电影一样逼真，底下仍可能藏着四个足以让真车撞毁的隐蔽简化：
 
@@ -11,7 +11,7 @@
 
 ---
 
-## 1. 传统图形引擎仿真（以 CARLA 为例）的四处物理与时钟缺口
+## 一、传统图形引擎仿真（以 CARLA 为例）的四处物理与时钟缺口
 
 ### (1) 视觉网格、碰撞包络与 OpenDRIVE 语义地图的三张皮
 
@@ -31,7 +31,7 @@
 
 ---
 
-## 2. 神经传感器仿真（NeRF / 3DGS）：动态重建与视角外推伪影
+## 二、神经传感器仿真（NeRF / 3DGS）：动态重建与视角外推伪影
 
 传统 CG 渲染（Unreal / Unity）最大的短板是材质光照与真实车载 CMOS 相机存在外观域落差（Sim-to-Real Gap），导致实车数据训出的端到端视觉模型放进 CG 画面后感知掉点。为此，工业界广泛引入**基于真实路采日志的三维辐射场（NeRF）与三维高斯泼溅（3D Gaussian Splatting, 3DGS）**构建照片级闭环传感器仿真器（如 Street Gaussians, ECCV 2024；AlpaSim；RAD, NeurIPS 2025）。
 
@@ -66,7 +66,7 @@ flowchart LR
 
 ---
 
-## 3. 交通行为保真与评测裁判器校准：按用途划定证据停止线
+## 三、交通行为保真与评测裁判器校准：按用途划定证据停止线
 
 除传感器与动力学外，闭环仿真结论还受限于另外两层保真边界：
 
@@ -82,8 +82,9 @@ flowchart LR
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **CARLA 传感器、地图与同步时钟官方文档**：CARLA Documentation, [Sensors Reference](https://carla.readthedocs.io/en/latest/ref_sensors/)（车道入侵 OpenDRIVE 对齐限制、Ray-cast LiDAR 单静态快照采样说明）与 [Synchrony and Time-step](https://carla.readthedocs.io/en/latest/adv_synchrony_timestep/)（仿真时钟 vs 墙钟、GPU 相机异步帧延迟与物理子步确定性条件）。
 - **动态街景 3DGS 重建与闭环边界**：Yunzhi Yan et al., *Street Gaussians: Modeling Dynamic Urban Scenes with Gaussian Splatting*, ECCV 2024, [arXiv:2401.01339](https://arxiv.org/abs/2401.01339)（§3.1–3.3 静态背景与动态目标局部坐标系高斯组合渲染）；NVIDIA Research, *Alpamayo-R1*, [arXiv:2511.00088v2](https://arxiv.org/pdf/2511.00088v2)（pp. 24–25 AlpaSim 闭环偏离原轨迹 $>4\text{ m}$ 渲染伪影剔除规则）。
-- **关联章节**：[十二章导论 · 第十章](../book/index.md#chapter-10) · [三维重建与多模态世界模型](../papers/xiaomi-worldmodel.md) · [017 运动畸变](017-motion-distortion.md) · [070 驾驶世界模型](070-world-models.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第十章](../book/index.md#chapter-10) · [三维重建与多模态世界模型](../papers/xiaomi-worldmodel.md) · [017 运动畸变](017-motion-distortion.md) · [070 驾驶世界模型](070-world-models.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [返回百篇总目录](../catalog.md)

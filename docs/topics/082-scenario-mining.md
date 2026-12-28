@@ -1,6 +1,4 @@
-# 自动驾驶 082：场景挖掘——触发器采样偏差、时空关系查询与检索盲区
-
-> 相关专题：[072 TTC 碰撞时间](072-ttc.md) · [075 场景覆盖](075-scenario-coverage.md) · [081 数据闭环](081-data-loop.md) · [前沿论文：AutoMine 与 DriveMRP](../papers/xiaomi-data.md)
+# 082 场景挖掘——触发器采样偏差、时空关系查询与检索盲区
 
 一辆测试车每天产生数 TB 的多相机与激光雷达原始日志，其中 $99\%$ 以上是平淡无奇的车道保持与红灯等待。数据闭环要补齐“停靠公交车遮挡后行人横穿自车路径”这类高价值长尾样本，不能靠人工倍速看录像；但如果车端只配置了“减速度 $a_x < -4.0\text{ m/s}^2$ 时上传前后 $15\text{ s}$ 数据”的急刹触发器，就会撞上一道致命盲区：**感知彻底漏检、自车丝毫没减速而险些撞上行人（或由安全员一把方向救回）的片段，因为没有触发急刹，被车端环形缓冲区直接覆盖丢弃了。**
 
@@ -76,9 +74,11 @@ $$\text{Precision（精确率）} = \frac{TP}{TP + FP} = \frac{80}{200} = 40.0\%
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Argoverse User Guide. *Scenario Mining Task Specification*. https://argoverse.github.io/user-guide/tasks/scenario_mining.html （核对自然语言描述转日志级、时间戳级与指代对象跟踪三级粒度及评测指标结构。）
 - **[2]** Benjamin Wilson et al. *Argoverse 2: Next Generation Datasets for Self-Driving Perception and Forecasting*, NeurIPS Datasets and Benchmarks 2021. https://www.argoverse.org/av2.html （核对运动预测集针对高交互与非平凡运动学行为的主动筛选策略。）
 - **[3]** Argoverse User Guide. *Motion Forecasting Taxonomy (`focal`, `scored`, `unscored`, `fragment`)*. https://argoverse.github.io/user-guide/tasks/motion_forecasting.html （核对轨迹完整性与评测角色字段语义。）
 - **[4]** Xiaomi EV & HUST. *AutoMine: Argoverse 2 Scenario Mining Challenge Solution*（站内解读见 [AutoMine 与 DriveMRP](../papers/xiaomi-data.md)）。
+
+关联阅读：[072 TTC 碰撞时间](072-ttc.md) · [075 场景覆盖](075-scenario-coverage.md) · [081 数据闭环](081-data-loop.md) · [前沿论文：AutoMine 与 DriveMRP](../papers/xiaomi-data.md) · [返回百篇总目录](../catalog.md)

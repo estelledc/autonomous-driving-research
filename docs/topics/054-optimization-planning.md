@@ -100,5 +100,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第六章 自己应该怎么走：规划是一场有约束的选择](../book/index.md#chapter-06) · [核心术语速查](../glossary.md)
+- **对应导论章节**：[主书第 6 章：运动规划与轨迹优化](../book/index.md#chapter-06) · [核心术语速查](../glossary.md)
 - **上一篇**：[053 采样规划：PRM、RRT 与 RRT*](053-sampling-planning.md) · **下一篇**：[055 时空规划：速度与动态冲突](055-spatiotemporal-planning.md) · [返回百篇总目录](../catalog.md)

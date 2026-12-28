@@ -1,6 +1,4 @@
-# 自动驾驶 093：辅助驾驶安全与 MPI 统计——分母选择偏差与道路混杂辛普森悖论
-
-> 相关专题：[091 SAE L2/L3/L4 职责边界](091-product-roles.md) · [092 Waymo 安全统计核验](092-waymo-safety-statistics.md) · [094 量产辅助驾驶 ODD 边界](094-china-adas-manuals.md) · [099 技术宣称核验](099-checking-news.md)
+# 093 辅助驾驶安全与 MPI 统计——分母选择偏差与道路混杂辛普森悖论
 
 量产 L2 辅助驾驶团队与对外报告最常引用的两类核心指标是：**平均接管间隔里程（MPI, Miles Per Intervention，每发生一次人工接管对应的辅助驾驶里程）**，以及**开启辅助驾驶 vs 纯手动驾驶的平均无碰撞里程倍数**（如 Tesla Vehicle Safety Report 按季度滚动披露的碰撞率对比 [2]）。
 
@@ -75,8 +73,10 @@ $$\lambda_A^{\text{std}} = w_H \lambda_{A,H} + w_U \lambda_{A,U} = 0.20 \times 0
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Tesla, Inc. *Model 3 Owner's Manual — Full Self-Driving (Supervised)*. https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/GUID-2CB60804-9CEA-4F4B-8B04-09B991368DC5.html
 - **[2]** Tesla, Inc. *Tesla Vehicle Safety Report — Methodology and FAQ*. https://www.tesla.com/fsd/safety （核对 49 C.F.R. §563.5 `Major` / `Minor` 碰撞遥测门槛、碰撞前 $5\text{ s}$ 归属窗口、滚动 $12$ 个月统计口径以及 FHWA VMT $\div$ CISS 拖车抽样基准换算链。）
 - **[3]** NHTSA. *Standing General Order on Crash Reporting — 30-Second Engagement Window & Data Limitations*. https://www.nhtsa.gov/laws-regulations/standing-general-order-crash-reporting
+
+关联阅读：[091 SAE L2/L3/L4 职责边界](091-product-roles.md) · [092 Waymo 安全统计核验](092-waymo-safety-statistics.md) · [094 量产辅助驾驶 ODD 边界](094-china-adas-manuals.md) · [099 技术宣称核验](099-checking-news.md) · [返回百篇总目录](../catalog.md)

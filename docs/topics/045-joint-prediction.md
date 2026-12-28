@@ -94,5 +94,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第五章 别人接下来会怎么走：预测与交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
+- **对应导论章节**：[主书第 5 章：运动预测与多智能体交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
 - **上一篇**：[044 地图条件预测：道路结构与地图误差](044-map-conditioned-prediction.md) · **下一篇**：[046 动作条件预测：自车计划与他车响应](046-action-conditioned-prediction.md) · [返回百篇总目录](../catalog.md)

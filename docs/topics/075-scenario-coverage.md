@@ -1,4 +1,4 @@
-# 自动驾驶 075：场景覆盖与长尾统计——ODD 组合爆炸、重要性重加权与零失败置信上界
+# 075 场景覆盖与长尾统计——ODD 组合爆炸、重要性重加权与零失败置信上界
 
 一份路测报告宣布：“系统已完成 $10,000$ 个场景闭环测试，整体通过率高达 $99.92\%$；在专项挑选的 $1,000$ 次高危测试中也实现了 **$0$ 次碰撞**。”
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 1. 微平均稀释效应、分层宏平均与重要性采样重加权
+## 一、微平均稀释效应、分层宏平均与重要性采样重加权
 
 在评估任何覆盖率和通过率之前，必须先锁定系统的**设计运行域（Operational Design Domain, ODD）**——例如通过 **ASAM OpenODD** 标准结构化声明允许运行的道路等级、车速上限、降雨量阈值与纳入/排除条件（见 [010 ODD](010-odd.md)）。只有先冻结分母空间，“覆盖了多少、通过了多少”才有明确定义。
 
@@ -32,7 +32,7 @@ $$
 
 ---
 
-## 2. 组合覆盖（$t$-wise Coverage）、连续分桶边界与时序因果顺序
+## 二、组合覆盖（$t$-wise Coverage）、连续分桶边界与时序因果顺序
 
 为什么报告里列出一排漂亮的勾——“光照：白天 ✓ / 夜间 ✓；路面：干燥 ✓ / 积水 ✓；视线：无遮挡 ✓ / 遮挡 ✓”——在系统工程上几乎没有证明力？
 
@@ -59,7 +59,7 @@ $$
 
 ---
 
-## 3. 零失败二项置信上界推导（“3/n 法则”与独立性铁律）
+## 三、零失败二项置信上界推导（“3/n 法则”与独立性铁律）
 
 当一套系统在 $n$ 次试验中观察到 **$k = 0$ 次失败**时，真实单次失效率 $p$ 最大可能是多少？
 
@@ -91,8 +91,9 @@ $$
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **设计运行域形式化规范**：ASAM e.V., [ASAM OpenODD v1.0.0 Specification Overview](https://www.asam.net/standards/detail/openodd/)（运行域分类树、条件纳入与排除语法）。
 - **二项分布与小样本精确置信区间**：NIST/SEMATECH *e-Handbook of Statistical Methods*, [Binomial Distribution (§1.3.6.6.9)](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm) 与 [Confidence Intervals for Proportions (§7.2.4.1)](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)（避免零事件/稀有事件下误用对称正态近似 $p \pm z\sqrt{p(1-p)/n} = 0$ 的退化错误）。
-- **关联章节**：[十二章导论 · 第十章](../book/index.md#chapter-10) · [010 ODD](010-odd.md) · [076 仿真保真](076-simulation-fidelity.md) · [079 安全案例](079-safety-case.md) · [092 Waymo 安全统计](092-waymo-safety-statistics.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第十章](../book/index.md#chapter-10) · [010 ODD](010-odd.md) · [076 仿真保真](076-simulation-fidelity.md) · [079 安全案例](079-safety-case.md) · [092 Waymo 安全统计](092-waymo-safety-statistics.md) · [返回百篇总目录](../catalog.md)

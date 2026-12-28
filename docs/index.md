@@ -1,5 +1,4 @@
 <div class="adr-hero" markdown="1">
-<div class="adr-hero__eyebrow">AUTONOMOUS DRIVING · FULL-STACK ENGINEERING STATION · 126 DOCS</div>
 
 # 自动驾驶系统：从传感器信号到闭环决策
 
@@ -52,60 +51,44 @@ flowchart TB
 
 ---
 
-## 三条选读路线
+## 三条选读入口
+
+全站内容无强制顺序，按背景与手头问题直接切入即可（陌生符号与物理量纲随时查阅[核心术语与量纲速查](glossary.md)）：
 
 <div class="adr-routes" markdown="1">
 <div class="adr-route-card" markdown="1">
-<div class="adr-route-card__tag">ROUTE 01 · SYSTEM SPINE</div>
 
-### 系统主线顺读
-从第 1 章闭环建模一路读到第 12 章车端系统与 UniAD 归因，配 3 个端到端手算算例与 6 个工程现场推演。
+### 1. 系统主线顺读
+沿[十二章系统导论](book/index.md#chapter-01)串通感知、定位、表征、预测、规划、控制、端到端学习与车端评测，配套走通[三份手算算例](examples/observation-to-control.md)与[六个工程现场推演](foundations/business/index.md)。
 </div>
 <div class="adr-route-card" markdown="1">
-<div class="adr-route-card__tag">ROUTE 02 · BY PROBLEM</div>
 
-### 按具体问题直达
-带着手头问题直接跳进 100 篇专题（标定、BEV、Occupancy、MPC、nuPlan、车端量化），随时查[术语量纲表](glossary.md)。
+### 2. 按具体问题直达
+直接跳进[百篇专题总目录](catalog.md)拆解单点机制——内外参标定、BEV、Occupancy、因子图、MPC、nuPlan、INT8 量化、Waymo/Tesla 统计口径。
 </div>
 <div class="adr-route-card" markdown="1">
-<div class="adr-route-card__tag">ROUTE 03 · FRONTIER PAPERS</div>
 
-### 端到端 / VLA / 世界模型
-先读[经典基石与前沿对读](foundations/foundations-to-frontiers.md)，再拆 UniAD、VAD、DriveZero、ReCogDrive、FIVE-VLA、ReWorld 与小米三篇原论文。
+### 3. 前沿论文精读
+对照原图原表与消融复算，拆解 UniAD、BEVFormer、VAD、Alpamayo、[DriveZero](papers/drivezero.md)、[ReCogDrive](papers/recogdrive.md)、[FIVE-VLA](papers/five-vla.md)、[ReWorld](papers/drivelaw-reworld.md)与三篇方法横评。
 </div>
 </div>
 
-全站内容无强制顺序，按你当前的背景和手头问题选择入口即可：
-
-### 路线一：系统主线顺读（建立完整物理与数学链条）
-
-适合希望从头把自动驾驶全栈与端到端建模脉络串通的读者：
-
-1. **车辆闭环与物理感知（第 1–4 章）**：从[十二章系统导论](book/index.md#chapter-01)第 1 章出发，顺读相机针孔投影与视差、激光雷达/毫米波测距测速、$SE(2)/SE(3)$ 坐标变换、卡尔曼滤波与因子图状态估计、3D 检测/跟踪与 BEV/Occupancy 空间表征。可同步对照[现场 1 紧急制动](foundations/business/01-braking.md)、[现场 2 路口左转坐标](foundations/business/02-coordinates.md)、[现场 3 行人跟踪估计](foundations/business/03-estimation.md)。
-2. **预测、规划与反馈控制（第 5–7 章）**：理解为什么多峰未来均值会撞上障碍物、动作条件预测 $p(Y \mid O, A)$、Frenet 坐标与搜索/采样/二次规划（QP）、单轨运动学约束及 MPC 滚动优化。配套走一遍[从相机像素到制动反馈的完整手算算例](examples/observation-to-control.md)与[现场 5 匝道汇入](foundations/business/05-merging.md)。
-3. **神经网络训练与端到端架构（第 8–9 章）**：搞清模仿学习复合误差、强化学习奖励设计、LoRA 低秩微调、缩放点积注意力 $QK^T/\sqrt{d_k}$、VLA 动作接口与扩散去噪时间轴。配套手算[九参数网络前向与反向传播](examples/neural-network-training.md)与[从图像注意力到扩散策略训练](examples/from-input-to-paper.md)前半篇。
-4. **闭环评测、论文拆解与车端系统（第 10–12 章）**：区分开环回放、非响应式闭环与响应式闭环，核查指标分母、置信区间与分组退步（配合[现场 6 上线评测](foundations/business/06-release.md)），并对照 UniAD 原图原表完成完整系统归因。
-
-### 路线二：按具体问题直接切入
+### 按眼前问题直达
 
 | 你眼前关心的问题 | 推荐直达入口 | 关联专题模块 |
 |---|---|---|
-| 相机像素怎么算到道路坐标、延迟 $0.2\text{ s}$ 怎么吃掉刹车距离？ | [算例：从相机像素到制动反馈](examples/observation-to-control.md) · [时空坐标与概率基础](foundations/math-and-state.md) | `011`–`020` 传感器与时空同步 |
+| 相机像素怎么算到道路坐标、延迟 $0.2\text{ s}$ 怎么吃掉刹车距离？ | [算例：从相机像素到制动反馈](examples/observation-to-control.md) · [现场 1 紧急制动](foundations/business/01-braking.md) | `011`–`020` 传感器与时空同步 |
 | 激光雷达运动畸变、外参标定、时间同步与协方差怎么建模？ | [015 内外参标定](topics/015-calibration.md) · [017 点云运动畸变](topics/017-motion-distortion.md) · [019 协方差](topics/019-covariance.md) | `011`–`020` 传感器与时空同步 |
 | 多相机图像怎么升维成 BEV 网格或三态 3D Occupancy？ | [026 BEV 表示](topics/026-bev.md) · [028 Occupancy](topics/028-occupancy.md) · [066 BEVFormer](topics/066-bevformer.md) | `021`–`030` 三维感知与场景表征 |
 | GNSS/IMU/轮速计怎么在卡尔曼滤波与因子图里融合？无图驾驶省掉了什么图？ | [034 卡尔曼滤波](topics/034-kalman-filter.md) · [035 因子图](topics/035-factor-graph.md) · [039 无图驾驶](topics/039-mapless-driving.md) | `031`–`040` 状态估计、定位与建图 |
 | 多模态轨迹预测怎么防止坍缩？旁车响应与博弈怎么接到规划？ | [042 多模态预测](topics/042-multimodal-prediction.md) · [046 动作条件预测](topics/046-action-conditioned-prediction.md) · [050 预测规划耦合](topics/050-prediction-planning-coupling.md) | `041`–`050` 运动预测与多车交互 |
 | 搜索、采样、QP 优化规划与单轨模型、纯追踪、MPC 控制怎么衔接？ | [054 优化规划](topics/054-optimization-planning.md) · [057 车辆模型](topics/057-vehicle-models.md) · [059 MPC](topics/059-model-predictive-control.md) | `051`–`060` 运动规划与车辆控制 |
-| 反向传播、Q/K/V 注意力与扩散轨迹策略的梯度到底怎么算？ | [算例：九参数网络训练](examples/neural-network-training.md) · [算例：从图像注意力到扩散策略](examples/from-input-to-paper.md) | `061`–`070` 学习方法与端到端 |
+| 反向传播、Q/K/V 注意力与扩散轨迹策略的梯度到底怎么算？ | [算例：九参数网络训练](examples/neural-network-training.md) · [算例：图像块注意力与规划头梯度](examples/from-input-to-paper.md) | `061`–`070` 学习方法与端到端 |
 | nuPlan 与 Bench2Drive 在测什么？为什么开环 ADE 降了、闭环成功率却跌了？ | [003 回放与闭环](topics/003-evaluation-loops.md) · [077 nuPlan 源码拆解](topics/077-nuplan.md) · [078 Bench2Drive](topics/078-bench2drive.md) | `071`–`080` 闭环仿真与安全评测 |
 | 车端 INT8 量化、吞吐 vs 端到端时延、数据切分泄漏与故障降级怎么核查？ | [084 数据切分与泄漏](topics/084-data-splits.md) · [086 车端推理](topics/086-onboard-inference.md) · [087 实时链路](topics/087-realtime-latency.md) | `081`–`090` 数据闭环与车端工程 |
 | L2 监督辅助与 L4 Robotaxi 安全统计、运营单位经济（UE）与论文消融表怎么读？ | [092 Waymo 安全统计](topics/092-waymo-safety-statistics.md) · [096 单车经济与利润](topics/096-unit-economics.md) · [098 论文消融核查](topics/098-reading-papers.md) | `091`–`100` 产品统计与论文核查 |
 
-陌生符号、物理单位与张量轴定义可随时检索[核心术语与量纲速查](glossary.md)。
-
-### 路线三：端到端、VLA 与世界模型前沿精读
-
-先通过[经典基石与前沿对读](foundations/foundations-to-frontiers.md)打通三组核心问题（**DAgger 分布偏移 → FIVE-VLA 行动记忆**、**DDPM 去噪步与物理时间双轴 → ReCogDrive 扩散规划**、**World Models 表征/控制解耦 → ReWorld 中间监督**），再进入具体论文的原图、公式与消融表拆解：
+### 前沿端到端、VLA 与世界模型论文精读
 
 | 论文 / 专题 | 核心技术问题与机制锚点 |
 |---|---|

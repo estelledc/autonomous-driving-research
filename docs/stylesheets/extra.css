@@ -1,6 +1,4 @@
-/* Autonomous Driving Research · Jason DS v2 Editorial System
- * Light + Dark dual-scheme reading layout, cobalt-blue engineering accent.
- */
+/* Autonomous Driving Research — Light & Dark Reading Stylesheet */
 
 :root,
 [data-md-color-scheme="default"] {
@@ -306,7 +304,7 @@ body,
   padding: 0.35rem 0;
 }
 
-/* Mermaid readability: clean surface container + never crush horizontal diagrams */
+/* Mermaid readability: clean surface container */
 .md-typeset .mermaid {
   background: var(--adr-surface);
   border: 1px solid var(--adr-rule-strong);
@@ -315,11 +313,6 @@ body,
   overflow-x: auto;
   text-align: center;
   margin: 1.25rem 0;
-}
-
-.md-typeset .mermaid svg {
-  max-width: 100%;
-  height: auto;
 }
 
 /* ── Homepage Hero & Cards ── */
@@ -335,16 +328,6 @@ body,
   padding: 2rem 2rem 1.8rem;
   margin-bottom: 1.8rem;
   box-shadow: var(--adr-shadow);
-}
-
-.adr-hero__eyebrow {
-  font-family: var(--md-code-font);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--adr-accent);
-  font-weight: 600;
-  margin-bottom: 0.5rem;
 }
 
 .adr-hero h1 {
@@ -442,15 +425,6 @@ body,
 .adr-route-card:hover {
   border-color: var(--adr-accent);
   box-shadow: var(--adr-shadow);
-}
-
-.adr-route-card__tag {
-  font-family: var(--md-code-font);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--adr-accent);
-  font-weight: 600;
 }
 
 .adr-route-card h3 {

@@ -4,7 +4,7 @@
 
 本书沿着同一辆车从路边起步、经过公交站遮挡区、汇入主路、绕过施工改道直至泊入车位的完整行程，将感知、定位、预测、规划、控制、端到端/VLA 学习以及闭环评测与车端工程串联成一套严密的定量体系。每一章从具体失效场景出发，交代清楚模块的输入输出维度与物理单位、核心数学方程与手算算例、一手论文或开源代码锚点，以及方法成立的前提与失效边界。
 
-配套深入入口：六个具体工程现场的定量边界推演见[自动驾驶工程现场基础课](../foundations/business/index.md)；从像素投影到比例反馈、从双层网络反传到论文原表核验的逐行手算过程见三份完整算例（[从观测到控制](../examples/observation-to-control.md)、[九参数网络训练](../examples/neural-network-training.md)、[从输入到论文结论](../examples/from-input-to-paper.md)）；百篇细分机制查阅见[全部专题目录](../catalog.md)。
+配套深入入口：六个具体工程现场的定量边界推演见[自动驾驶工程现场基础课](../foundations/business/index.md)；逐行手算过程见三份端到端算例（[从观测到控制](../examples/observation-to-control.md)、[九参数网络训练](../examples/neural-network-training.md)、[图像块注意力与规划头梯度手算](../examples/from-input-to-paper.md)）；百篇细分机制查阅见[全部专题目录](../catalog.md)，符号与量纲速查见[核心术语与量纲速查](../glossary.md)。
 
 ## 全书结构与导航
 
@@ -15,7 +15,7 @@
 | **第三部分：数据驱动学习、前沿架构与闭环评测** | [第八章 从数据中学会驾驶：模仿复合误差与微调](#chapter-08) · [第九章 端到端、VLA 与世界模型](#chapter-09) · [第十章 评测协议与统计证据](#chapter-10) |
 | **第四部分：论文证据核验与车端系统工程** | [第十一章 论文精读方法论：从 UniAD 的架构与消融表开始](#chapter-11) · [第十二章 系统交付与工程闭环](#chapter-12) |
 
-后半部分可随时切入[从经典理论进入前沿论文](#frontier-reading)与书末[核心术语与符号速查索引](#reading-index)。
+阅读过程中可随时对照[核心术语与量纲速查](../glossary.md)、[百篇专题总目录](../catalog.md)与[前沿论文精读](../papers/drivezero.md)。
 
 ---
 
@@ -719,57 +719,39 @@ flowchart TB
 ---
 
 <a id="chapter-11"></a>
-## 第十一章　论文精读方法论：从 UniAD 的架构图与消融表建立证据链
+## 第十一章　论文精读方法论：从架构图与消融表建立证据链
 
-掌握了前十章的物理模型、张量接口与评测统计后，我们打开端到端代表作 **UniAD**（Hu et al., *Planning-oriented Autonomous Driving*, CVPR 2023 Best Paper, 固定核对版本 [arXiv:2212.10156v2](https://arxiv.org/pdf/2212.10156v2)，配套精读见 [065 UniAD 专题](../topics/065-uniad.md)），实战演练如何四遍拆透一篇系统论文，拒绝被宏大摘要牵着走。
+掌握了前十章的物理模型、张量接口与评测统计后，阅读一篇端到端或 VLA 系统论文的核心方法不是背模块缩写，而是按四遍顺序把摘要里的宏观宣称拆成可核验的证据链。下面以端到端代表作 **UniAD**（Hu et al., CVPR 2023 Best Paper，固定版本 [arXiv:2212.10156v2](https://arxiv.org/pdf/2212.10156v2)；完整原图、原表与公式精读见 [065 UniAD 专题](../topics/065-uniad.md)）示范这套四遍核查法：
 
 ### 11.1 第一遍：定位架构图里的信息载体与任务拓扑
 
-翻开 UniAD v2 物理 PDF 第 3 页的 Figure 2，不急着背六个模块缩写，只追一个核心问题：**左前方一辆旁车的像素，究竟经过哪几条张量通道影响了自车最终规划出的未来轨迹？**
+打开架构总图（如 UniAD v2 Figure 2），只追一个具体问题：**左前方一辆旁车的像素，究竟经过哪几条张量通道影响了自车最终输出的未来轨迹？**
 
-![UniAD v2 Figure 2，物理 PDF 第 3 页：任务查询连接感知、预测与规划](../assets/uniad-v2-figure2.webp)
+沿数据流核对三个事实：① **共享底座与跳跃连接**：环视图像经 BEVFormer 聚合为稠密特征 $B$，且 $B$ 绕过上游感知查询直通预测、占用与规划头，防止漏检抹掉原始空间线索；② **模块间载体**：UniAD 显式保留跟踪（TrackFormer）、在线建图（MapFormer）、联合运动预测（MotionFormer）与实例占用（OccFormer）四个中间任务及监督损失，只是把手工硬阈值 3D 框接口换成了可微的 Query 向量流；③ **导航输入本质**：Planner 里的 `Command Embedding` 只是左转/右转/直行离散类别向量映射，并非大语言模型推理（图注也明确标明叠在占用图上的高清地图仅作可视化，不作为真值输入）。
 
-顺着自左向右的数据流逐级核对接口载体：
+### 11.2 第二遍：严格区分训练期优化、梯度截断与推理期后处理
 
-1. **多视角到共享 BEV 底座**：环视多相机图像经骨干网络与 BEVFormer 编码器聚合为统一的鸟瞰图特征张量 $B$；
-2. **稀疏实例与矢量地图查询（TrackFormer & MapFormer）**：上方蓝色 `TrackFormer` 用可学习的目标查询（Track Queries）跨帧关联并提取周围动态参与者的身份与状态特征；下方紫色 `MapFormer` 用地图查询（Map Queries）提取车道线、分道线与人行横道的结构化向量表征；
-3. **以自车参与交互的运动预测（MotionFormer）**：绿色 `MotionFormer` 汇聚目标查询、地图查询以及专门设立的**自车查询（Ego-vehicle Query）**，通过多轮目标-目标、目标-地图注意力建模多模态未来轨迹；
-4. **实例引导未来占用与规划解码（OccFormer & Planner）**：黄色 `OccFormer` 结合动态目标运动特征与稠密 BEV 特征预测未来多步网格占用图；红色 `Planner` 将携带着全局交互上下文的自车查询与离散导航指令嵌入（Command Embedding：左转/右转/直行的可学习向量，**注意这是离散类别向量映射，并非大语言模型自然语言推理**）相加，从 BEV 空间交叉读取特征解码出初始未来轨迹 $\hat{\tau}$，最后利用预测占用图做碰撞规避后优化输出最终轨迹 $\tau^*$（注：原图注明确说明叠在占用图上的高清地图仅作可视化展示，并非额外输入真值高精地图）。
+论文中同叫“Optimization”，作用位置与梯度路径可能天差地别（核对 UniAD v2 §2.2–§2.5 与官方实现）：
 
-看清这条链路，就打破了“端到端等于黑盒删掉一切中间模块”的刻板印象：UniAD 显式保留了跟踪、在线建图、运动预测与占用预测四个中间任务及其监督损失，只是把模块间的手工硬阈值框接口换成了**全程可导的高维 Query 向量流**。
-
-### 11.2 第二遍：严格区分训练期优化与推理期优化
-
-论文中同叫“Optimization”，作用位置可能天差地别。核对 UniAD v2 原文 pp.3–5 的两处关键机制：
-
-- **训练期运动监督目标平滑（原文 §2.2）**：由于上游感知预测出的目标起点 $\hat{\mathbf{p}}_0$ 相对真值起点 $\mathbf{p}_0^{\text{gt}}$ 存在定位误差，若强迫下游预测头从有偏差的 $\hat{\mathbf{p}}_0$ 硬生生跳接到真值未来轨迹点，会在第 1 步制造出违背物理惯性的非自然急折速度。作者因此在**离线计算训练损失前**通过非线性优化器平滑修正监督真值轨迹——这一步只在训练期算 Loss 时运行，车端推理时完全不存在；
-- **推理期占用引导轨迹避碰优化（原文 §2.4, Occ. Optim.）**：车端在线前向推理时，在 `Planner` 神经网络吐出初始轨迹 $\hat{\tau} \in \mathbb{R}^{T \times 2}$ **之后**，以其为初值、将 `OccFormer` 预测出的未来占用概率网格作为排斥代价场，调用高斯-牛顿数值优化器微调推开靠近高占用网格的路点，产出最终轨迹 $\tau^*$：
-
-    $$\text{车端在线推理链：当前多摄图像} \longrightarrow \text{网络直出轨迹 }\hat{\tau} \xrightarrow{\;\text{Occ. Optim. 数值推开占用区}\;} \text{最终规划轨迹 }\tau^* \longrightarrow \text{底层控制}$$
-
-精确定位了 `Occ. Optim.` 位于网络输出末端之后，你就绝不会在看到后面消融表碰撞率下降时，写出“因为后处理让上游感知编码器提取的特征更准了”这种颠倒因果的外行归因。
+- **训练期平滑（仅算 Loss）**：因上游预测目标起点 $\hat{\mathbf{p}}_0$ 有定位误差，训练前对监督真值轨迹做运动学平滑，车端推理时并不运行；
+- **分阶段冻结与 `detach()`**：第二阶段冻结图像主干与 BEV 编码器，规划头读入的自车跟踪查询执行了 `.detach()`，并非所有损失无阻穿回像素；
+- **推理期后处理（计算图之外）**：`Planner` 网络直出初始轨迹 $\hat{\tau}$ 后，推理阶段把未来预测占用转成 NumPy 栅格调用牛顿法排斥优化（`Occ. Optim.`）推出最终轨迹 $\tau^*$。精确定位它位于网络末端之后，就不会把后处理收益误归因为上游视觉表征变强。
 
 ### 11.3 第三遍：核对消融原表中的指标反向折中
 
-打开 UniAD v2 物理 PDF 第 8 页的 Table 10（nuScenes 开环规划消融）：
+翻开 UniAD v2 Table 10（原表与逐行复算见 [065 UniAD 专题](../topics/065-uniad.md)），对比第 3 行与第 4 行（开启推理期 `Occ. Optim.`）在 `3s` 列的变化：开环 L2 误差从 $1.76\text{ m}$ **上升**至 $1.81\text{ m}$（$+0.05\text{ m}$），而开环碰撞率从 $1.39\%$ **下降**至 $1.05\%$（$-0.34\text{ pp}$，相对降幅 $24.46\%$）。
 
-![UniAD v2 Table 10：规划消融](../assets/uniad-v2-table10.webp)
-
-锁定第 3 行（已含全部上游跟踪、地图、运动与占用特征查询，无后优化）与第 4 行（加入 `Occ. Optim.`）在 `3s` 列（及 `Avg.` 列）的真实数值变化：
-
-- **开环位置误差 L2 (@3s)**：从 $1.76\text{ m}$ 上升至 $1.81\text{ m}$，**误差增大了 $+0.05\text{ m}$**；
-- **开环碰撞率 Col. Rate (@3s)**：从 $1.39\%$ 下降至 $1.05\%$，**绝对下降 $0.34$ 个百分点**（相对降幅 $\frac{1.39 - 1.05}{1.39} \approx 24.46\%$）。
-
-为什么碰撞少了，L2 位置误差反而变大了？结合第十章与刚才的机制定位，因果链一目了然：`Occ. Optim.` 在推理期根据预测占用场主动把轨迹 $\hat{\tau}$ 从障碍物边缘向外推开了一小段安全余量；这一推，自然让轨迹偏离了人类示范司机贴边开过的原始记录轨迹（导致参照日志打分的 L2 涨了 $5\text{ cm}$），同时换来了几何重叠碰撞率显著下降。
+原因一目了然：占用排斥势场把轨迹从障碍物边缘向外推开了一段安全余量，自然偏离了原录像里人类贴边开过的轨迹，换来了几何重叠率下降。读任何消融表都要同时查清**增益来自哪一行、哪些子指标反向退步、以及对比行是否锁死了骨干、数据量与候选预算**。
 
 ### 11.4 第四遍：收敛证据边界，迁移到新一代论文群
 
-把这次阅读收束为四句滴水不漏的判断：① **改了哪里**：UniAD 用全栈 Query 连接多感知预测任务并在推理末端叠加占用避碰数值优化；② **证据支撑什么**：在 nuScenes 开环评测中，联合任务查询与末端占用优化显著压低了代理碰撞指标，并呈现 L2 与避碰的合理几何折中；③ **尚未覆盖什么**：Table 10 仍属于无动作反馈的 nuScenes 开环回放（后续放到第十章提到的 NAVSIM `navtest` 与 CARLA Bench2Drive 反应式闭环中，UniAD 才真正接受闭环累积误差与算力开销的硬检验）；④ **外推禁区**：不得将开环代理碰撞指标相对下降 $24.46\%$ 表述为“实车道路事故率降低 $24.46\%$”。
+把整篇论文收束为四句边界清晰的话：① **改了计算图哪一环**；② **在哪个固定协议与完整分母下测得什么变化**（如 UniAD Table 10 仍属 nuScenes 开环，尚未覆盖闭环累积误差）；③ **哪一行单变量消融支撑了因果归因**；④ **外推禁区**（不得把开环代理碰撞指标相对下降 $24.46\%$ 写成“实车道路事故率降低 $24.46\%$”）。
 
-沿同一套四遍核查法，可直接切入本站的前沿论文精读与算例后半篇：
-- 在 [DriveZero 精读](../papers/drivezero.md) 中拆分特权教师训练、轨迹增强合成、纯视觉学生蒸馏与在线部署四个阶段的信息差；
-- 在 [输入到论文完整算例后半篇](../examples/from-input-to-paper.md) 对照 [ReCogDrive](../papers/recogdrive.md)（VLM + 扩散规划 + DiffGRPO 子分折中）与 [FIVE-VLA](../papers/five-vla.md)（历史位置开环降误差 vs 闭环掉成功率）；
-- 在 [DriveLaW 与 ReWorld](../papers/drivelaw-reworld.md)、[小米 VLA 方法组](../papers/xiaomi-vla.md)、[世界模型与三维重建组](../papers/xiaomi-worldmodel.md) 与 [数据挖掘与长尾场景组](../papers/xiaomi-data.md) 中横评不同技术路线在车端延迟与数据闭环上的真实取舍。
+沿同一套四遍核查法，可直接切入本站的前沿论文精读专栏：
+- [DriveZero](../papers/drivezero.md)：拆分特权 RL 教师、目标增强、纯视觉学生蒸馏与实车部署四层信息差；
+- [ReCogDrive](../papers/recogdrive.md)：核对 VLM 隐特征条件扩散规划、DiffGRPO 高斯密度梯度手算与 Table 3 的 EP/NC 子分折中；
+- [FIVE-VLA](../papers/five-vla.md)：核对 Table 5 显式历史位置“开环降误差、闭环暴跌”反转与 RAM 吞吐账本；
+- [DriveLaW 与 ReWorld](../papers/drivelaw-reworld.md) 及三篇专题横评（[驾驶 VLA](../papers/xiaomi-vla.md) · [世界模型](../papers/xiaomi-worldmodel.md) · [数据挖掘与风险合成](../papers/xiaomi-data.md)）。
 
 **延伸专题：** [065 UniAD 详解](../topics/065-uniad.md) · [098 论文精读核查法](../topics/098-reading-papers.md) · [099 技术演示与新闻核查](../topics/099-checking-news.md)
 
@@ -828,74 +810,4 @@ flowchart TB
 
 ---
 
-<a id="frontier-reading"></a>
-## 从经典理论进入近期前沿：三条专题对读线
-
-读至第八至十一章时，可沿着[从经典理论到前沿架构](../foundations/foundations-to-frontiers.md)整理的以下三条问题演进线，直接对读奠基论文与近年前沿工作的固定版本原图原表：
-
-| 核心系统问题 | 经典奠基机制锚点 | 前沿系统论文实证精读 |
-|---|---|---|
-| 闭环策略偏航改变状态分布后，历史轨迹输入为何会变成错误外推捷径？ | **DAgger (2011)**：专家状态分布 $d_{\pi^*}$ vs 学习策略自产分布 $d_\pi$ 与 $\mathcal{O}(T^2\epsilon)$ 复合误差 | [FIVE-VLA (2026)：隐式行动记忆 vs 显式位置历史的开闭环反转](../papers/five-vla.md) |
-| 多条绕行路线均合法时，如何生成多峰连续轨迹并用闭环指标微调？ | **DDPM (2020)**：前向加噪、反向去噪马尔可夫链与正交双时间轴 $(k, t)$ | [ReCogDrive (2025)：VLM 条件扩散规划与 DiffGRPO 组内相对优势微调](../papers/recogdrive.md) |
-| 预测未来演化所学到的动态表征，如何低延迟服务当前时刻的规划决策？ | **World Models (2018)**：视觉 V / 动态记忆 M / 控制器 C 分工与模拟器漏洞风险 | [DriveLaW 与 ReWorld (2026)：潜特征直通规划与离线行为负样本偏好优化](../papers/drivelaw-reworld.md) |
-
-更多企业公开技术路线横评见：[DriveZero 特权教师-学生蒸馏](../papers/drivezero.md) · [小米理解、感知与行动 VLA 方法组](../papers/xiaomi-vla.md) · [世界模型与三维场景重建组](../papers/xiaomi-worldmodel.md) · [数据挖掘与风险场景基准组](../papers/xiaomi-data.md)。
-
----
-
-<a id="reading-index"></a>
-## 核心术语、符号与配套资料速查索引
-
-不同论文可能用同一字母表示不同物理量，查阅时优先核对目标论文的输入输出维度、参考坐标系与损失归约定义。
-
-| 论文高频术语 | 物理/计算本质与核查要点 | 正文与算例位置 |
-|---|---|---|
-| `route` / `path` / `trajectory` | 拓扑道路序列 / 空间几何曲线 $\mathbf{p}(s)$ / 带时间速度的时空状态序列 $\tau(t)$ | [第一章](#chapter-01) |
-| `ODD`（运行设计域） / `MRC` | 系统承诺安全覆盖的外部与自身运行条件集合 / 超出边界后的最小风险安全状态 | [第一、十二章](#chapter-01) |
-| `state` $\mathbf{x}_t$ / `observation` $\mathbf{z}_t$ | 决定系统后续演化的物理状态 / 传感器交出的带噪且受遮挡的局部测量 | [第一章](#chapter-01) |
-| `intrinsics` $K$ / `extrinsics` $(R,\mathbf{t})$ | 相机三维射线到二维像素的投影内参矩阵 / 传感器与车体等参考系间的 $SE(3)$ 刚体安装变换 | [第二章](#chapter-02) · [场景课 2](../foundations/business/02-coordinates.md) |
-| `depth` $Z_c$ / `disparity` $d$ | 相机光轴前向深度 / 双目对齐图像横向视差（测距误差 $\Delta Z \propto Z^2 \Delta d$） | [第二章](#chapter-02) |
-| `ToF` / `FMCW` / `radial velocity` $v_r$ | 激光往返飞行时间测距 / 调频连续波差频测距与多普勒测速 / 仅沿视线方向的相对速度投影 | [第二章](#chapter-02) |
-| `odom` / `map` / `pose` | 连续平滑但会累积漂移的局部里程计系 / 无长期漂移但会离散跳变的全局地图系 / 位置加姿态 | [第三章](#chapter-03) · [数学速查](../foundations/math-and-state.md) |
-| `EKF` / `Jacobian` $F_k, H_k$ | 扩展卡尔曼滤波 / 非线性状态转移与观测函数在当前估计点处的一阶偏导数矩阵 | [第三章](#chapter-03) |
-| `factor graph` / `degeneracy` 几何退化 | 多时刻状态与测量残差的二分图最小二乘优化 / 长走廊等结构令 $J^T\Omega J$ 某方向特征值趋零不可观 | [第三章](#chapter-03) |
-| `BEV` / `3D Occupancy` / `unobserved` | 鸟瞰俯视特征网格 $[B,C,X,Y]$ / 三维体素占用 $[B,C_{\text{sem}},X,Y,Z]$ / 视线遮挡未知态（严禁混同 `free`） | [第四章](#chapter-04) |
-| `IoU` / `Precision` / `Recall` / `AP` | 几何交并比 / 检出框中真值占比 / 真值中被检出占比 / P-R 曲线面积汇总分 | [第四章](#chapter-04) · [030 专题](../topics/030-perception-evaluation.md) |
-| `calibration`（概率校准） | 模型输出的置信度数值与大量同类样本中真实事件发生频率的一致程度 | [第四、五章](#chapter-04) |
-| `multimodal prediction` / `WTA` | 同一历史下多个离散行为模态未来假设（勿与多传感器输入混淆） / 仅对最近真值模态回传回归梯度的损失 | [第五章](#chapter-05) |
-| `minADE_K` / `minFDE_K` / `MissRate` | $K$ 条候选中事后离真值最近一条的平均/终点误差 / 全部 $K$ 条终点误差均超阈值的失误率 | [第五章](#chapter-05) |
-| `Frenet frame` $(s, l)$ | 沿参考中心线的纵向弧长进度 $s$ 与法向横向偏移 $l$（在 $1-\kappa_r l \le 0$ 急弯处奇异失效） | [第六章](#chapter-06) |
-| `hard constraint` / `soft cost` / `QP` | 限定可行域 $\mathcal{F}$ 的不等式或等式边界 / 可行域内权衡偏好的目标项 / 二次目标加线性约束凸优化 | [第六章](#chapter-06) · [场景课 5](../foundations/business/05-merging.md) |
-| `bicycle model` / `slip angle` / `jerk` | 前后单轨车辆模型（高速大侧向力下因轮胎侧偏角与摩擦圆饱和使纯运动学失效） / 加速度对时间的导数 | [第六、七章](#chapter-07) · [场景课 1](../foundations/business/01-braking.md) |
-| `PID` / `Pure Pursuit` / `MPC` | 比例-积分-微分误差反馈 / 前视圆弧几何转向律 / 受约束多步预测滚动优化并仅执行首拍控制 | [第七章](#chapter-07) |
-| `Age of Information` 数据年龄 $t_{\text{age}}$ | 底盘实际发力时刻与该决策所依据传感器帧曝光时刻之差（含传输、队列积压、推理与执行滞后） | [第七、十二章](#chapter-07) · [场景课 6](../foundations/business/06-release.md) |
-| `loss` / `gradient` / `backpropagation` | 训练误差标量目标 / 损失对参数的局部一阶偏导向量 / 沿计算图链式法则逐层回传求导 | [第八章](#chapter-08) · [九参数算例](../examples/neural-network-training.md) |
-| `logit` / `sigmoid` / `cross-entropy` | 未归一化实数打分 $\ell \in \mathbb{R}$ / 单变量概率映射 $\sigma(\ell)$ / 负对数似然分类损失 | [九参数算例](../examples/neural-network-training.md) |
-| `compounding error` $\mathcal{O}(T^2\epsilon)$ / `DAgger` | 行为克隆在闭环状态分布偏移下引发的二次步数误差累积 / 在策略自访状态上查询专家纠偏标签聚合重训 | [第八章](#chapter-08) · [经典对读](../foundations/foundations-to-frontiers.md) |
-| `LoRA` / `frozen` 冻结 | 冻结原矩阵 $W_0$ 仅训练低秩增量 $\frac{\alpha}{r}BA$ / 前向照常计算但切断该模块权重的梯度更新 | [第八、九章](#chapter-08) |
-| `Q / K / V` / `mask` | 注意力查询、匹配键与内容值投影 / 区分注意力前 $-\infty$ 因果屏蔽与输出端无效标签损失屏蔽 | [第九章](#chapter-09) · [输入到论文算例](../examples/from-input-to-paper.md) |
-| `VLA` / `diffusion` / `world model` | 视觉-语言-动作接口模型 / 多步反向去噪轨迹生成（区分去噪步 $k$ 与物理时间 $t$） / 建模环境动态演化 | [第九章](#chapter-09) · [模型速查](../foundations/models-and-papers.md) |
-| `open-loop` / `closed-loop` / `PDMS` / `DS` | 固定日志每帧重置评估 / 动作改变后续状态闭环评估 / NAVSIM 硬惩罚乘加权子分 / CARLA 完成率乘违规衰减 | [第十章](#chapter-10) |
-| `Wilson CI` / `paired regression` | 二项比例有限样本置信区间 / 同一场景集前后配对拆解新修复数与新引入退步数 | [第十、十二章](#chapter-10) |
-| `ISO 26262` / `SOTIF (ISO 21448)` | 电子电气软硬件故障功能安全 / 无硬件故障但因感知算法局限与罕见触发条件导致的预期功能不足 | [第十二章](#chapter-12) |
-
-### 全站专题与配套材料分工地图
-
-- **三条从头手算到底的完整算例**：
-    1. [从观测到控制的一次完整计算](../examples/observation-to-control.md)：针孔像素框高测距 $\to$ 车体与地图刚体变换 $\to$ 时延净距扣减与制动剖面 $\to$ 比例速度反馈收敛与振荡边界；
-    2. [九参数神经网络的一次完整训练](../examples/neural-network-training.md)：双层 ReLU 网络前向 $\to$ 二元交叉熵 $\to$ 链式法则 9 项梯度解析手算与差分核对 $\to$ 步长非线性效应与状态记忆分类；
-    3. [从输入到论文结论的完整算例](../examples/from-input-to-paper.md)：图块编码 $\to Q/K/V$ 注意力权重与查询切换 $\to$ 轨迹模仿更新 $\to$ ReCogDrive DiffGRPO 高斯密度梯度与 FIVE-VLA 开闭环原表对读。
-- **按模块检索 100 篇细分专题（总入口：[全部专题目录](../catalog.md)）**：
-
-| 技术模块 | 主书对应章节 | 细分专题编号范围 |
-|---|---|---|
-| 典型场景与运行边界 | 第一章 | `001` – `010` |
-| 传感器物理、标定与时空同步 | 第二、三章 | `011` – `020` |
-| 三维感知、BEV 与 Occupancy 表征 | 第四章 | `021` – `030` |
-| 多源融合定位、滤波、因子图与地图 | 第三章 | `031` – `040` |
-| 多模态运动预测与博弈交互 | 第五章 | `041` – `050` |
-| 搜索、采样、优化规划与车辆控制 | 第六、七章 | `051` – `060` |
-| 模仿/强化学习、端到端、VLA 与世界模型 | 第八、九、十一章 | `061` – `070` |
-| 开闭环评测基准、指标与安全论证 | 第十、十二章 | `071` – `080` |
-| 数据飞轮、防泄漏切分、车端推理与降级 | 第八、十二章 | `081` – `090` |
-| 产品分级、安全统计、商业化与论文核查 | 第一、十一、十二章 | `091` – `100` |
+**全站配套索引：** [核心术语与量纲速查](../glossary.md) · [百篇专题总目录](../catalog.md) · [六个工程现场定量推演](../foundations/business/index.md) · [前沿论文精读](../papers/drivezero.md)

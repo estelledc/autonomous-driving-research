@@ -91,5 +91,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第七章 让计划真正发生：控制与实时反馈](../book/index.md#chapter-07) · [核心术语速查](../glossary.md)
+- **对应导论章节**：[主书第 7 章：车辆控制与实时链路](../book/index.md#chapter-07) · [核心术语速查](../glossary.md)
 - **上一篇**：[058 轨迹跟踪：横向和纵向控制](058-trajectory-tracking.md) · **下一篇**：[060 舒适性与可执行性：平顺制动与约束耦合](060-comfort-feasibility.md) · [返回百篇总目录](../catalog.md)

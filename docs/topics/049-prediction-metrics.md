@@ -111,5 +111,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第五章 别人接下来会怎么走：预测与交互](../book/index.md#chapter-05) · [第十章 怎样知道车开得更好：评测与证据](../book/index.md#chapter-10)
+- **对应导论章节**：[主书第 5 章：运动预测与多智能体交互](../book/index.md#chapter-05) · [主书第 10 章：评测协议与统计证据](../book/index.md#chapter-10)
 - **上一篇**：[048 分布外行为：陌生条件、置信度与检测](048-ood-behavior.md) · **下一篇**：[050 预测规划耦合：误差怎样改变决策](050-prediction-planning-coupling.md) · [返回百篇总目录](../catalog.md)

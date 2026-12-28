@@ -1,6 +1,4 @@
-# 自动驾驶 086：车端推理与模型量化——带宽账本、INT8/FP8 映射与激活离群值
-
-> 相关专题：[016 时间同步](016-time-sync.md) · [064 模块化与端到端](064-modular-end-to-end.md) · [087 实时链路](087-realtime-latency.md) · [术语速查](../glossary.md)
+# 086 车端推理与模型量化——带宽账本、INT8/FP8 映射与激活离群值
 
 论文里汇报“模型在桌面 A100 上推理耗时仅 $20\text{ ms}$”，装上实车域控制器后却发现整条感知链路耗时突破 $65\text{ ms}$，且做完训练后 INT8 量化后，$80\text{ m}$ 外原本能检出的行人锥桶成片消失。问题出在两本平时在离线训练代码里看不见的硬账上：**第一，多路高分辨率相机从图像信号处理器（ISP）到计算单元的数据搬运带宽与前后处理开销，远不是纯 GPU 矩阵乘耗时能概括的；第二，Transformer 激活张量里的极端离群值（Outliers）会把 8 比特均匀量化标尺撑爆，要么淹没微弱小目标特征，要么截断关键大幅值信号。**
 
@@ -102,10 +100,12 @@ $$q = \text{clip}\!\left(\text{round}\!\left(\frac{x}{s}\right) + z,\; q_{\min},
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** NVIDIA Corporation. *TensorRT Developer Guide — Performance Benchmarking*. https://docs.nvidia.com/deeplearning/tensorrt/latest/performance/benchmarking.html （核对 `GPU Compute Time`、`Host Latency`、传输计时开关与温度/功耗稳态测量规范。）
 - **[2]** Benoit Jacob et al. *Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference*, CVPR 2018 (arXiv:1712.05877v1), §2.1–2.4 Eq. (1)–(11) & §3. （核对仿射量化公式、零点精确表征零填充要求、`int32` 偏置累加及定点位移重缩放机制。）
 - **[3]** NVIDIA Corporation. *TensorRT Developer Guide — Working with Dynamic Shapes (Optimization Profiles)*. https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/dynamic-shapes-basics.html （核对动态输入 `min/opt/max` 尺寸配置对工作显存与可用核函数策略的约束。）
 - **[4]** Guangxuan Xiao, Ji Lin et al. *SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models*, ICML 2023 (arXiv:2211.10438), §2–§4, Fig. 2–3. （核对激活离群值导致的有效量化位数坍缩、矩阵乘内外维缩放硬件限制及通道等价平滑变换公式。）
 - **[5]** Bita Darvish Rouhani et al. *Microscaling Data Formats for Deep Learning*, arXiv:2310.10537, 2023, §2–§3, Table 1. （核对 `FP8 (E4M3/E5M2)` 与 $k=32$ 块共享 `E8M0` 指数标尺的转换规则。）
+
+关联阅读：[016 时间同步](016-time-sync.md) · [064 模块化与端到端](064-modular-end-to-end.md) · [087 实时链路](087-realtime-latency.md) · [术语速查](../glossary.md) · [返回百篇总目录](../catalog.md)

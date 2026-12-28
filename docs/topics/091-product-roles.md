@@ -1,6 +1,4 @@
-# 自动驾驶 091：SAE L2/L3/L4 职责边界——ODD 监控、后备责任与接管时间预算（TOR）
-
-> 相关专题：[010 运行设计域 ODD](010-odd.md) · [080 功能安全与 SOTIF](080-functional-safety-sotif.md) · [088 最小风险策略与降级](088-degradation.md) · [090 远程协助](090-remote-assistance.md)
+# 091 SAE L2/L3/L4 职责边界——ODD 监控、后备责任与接管时间预算（TOR）
 
 两段实车演示视频里，车辆都在没有人为转动方向盘的情况下平顺完成了城区无保护左转。单看方向盘运动，两套系统的外在轨迹一模一样；但翻开产品契约，第一辆车要求驾驶员全程紧盯路面并在系统犯错瞬间零延迟踩刹车兜底（L2 组合驾驶辅助），第二辆车允许乘客在后排闭目养神、遇到突发故障由车辆自行完成安全停车（L4 高度自动驾驶）。
 
@@ -67,9 +65,11 @@ $$D_{\text{req}} = v_0 \cdot T_{\text{TOR}} + \frac{v_0^2}{2\, a_{\text{brake}}}
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** NHTSA. *Automated Vehicles for Safety — Levels of Automation (SAE J3016 Overview)*. https://www.nhtsa.gov/vehicle-safety/automated-vehicle-safety
 - **[2]** Tesla, Inc. *Model 3 Owner's Manual (North America) — Full Self-Driving (Supervised)*. https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/GUID-2CB60804-9CEA-4F4B-8B04-09B991368DC5.html （核对沿导航路线变道/转向功能范围、驾驶员持续看路与随时立即接管要求、座舱摄像头注意力监测及违规停用机制。）
 - **[3]** Waymo Support. *Ride Interruptions — Autonomous Mode, Support, and Roadside Assistance*. https://support.google.com/waymo/answer/9699657?hl=en
 - **[4]** UNECE. *UN Regulation No. 157 — Uniform Provisions Concerning the Approval of Vehicles with Regard to Automated Lane Keeping Systems (ALKS)*, §5.4 Transition Demand & §5.5 Minimum Risk Manoeuvre. （核对有条件自动驾驶转换请求提前时间预算与未响应自动 MRM 法规要求。）
+
+关联阅读：[010 运行设计域 ODD](010-odd.md) · [080 功能安全与 SOTIF](080-functional-safety-sotif.md) · [088 最小风险策略与降级](088-degradation.md) · [090 远程协助](090-remote-assistance.md) · [返回百篇总目录](../catalog.md)

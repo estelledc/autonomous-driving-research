@@ -88,5 +88,5 @@ Zhou 等在 HiVT（CVPR 2022）与 **QCNet（CVPR 2023 第 3.2 节）**中彻底
 
 ---
 
-- **对应导论章节**：[第五章 别人接下来会怎么走：预测与交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
+- **对应导论章节**：[主书第 5 章：运动预测与多智能体交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
 - **上一篇**：[043 意图与目标：从线索到目标条件轨迹](043-intent-goals.md) · **下一篇**：[045 联合预测：共同未来与条件分解](045-joint-prediction.md) · [返回百篇总目录](../catalog.md)

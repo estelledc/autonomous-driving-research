@@ -15,18 +15,6 @@
 | [5. 匝道汇入决策：动作条件期望与可行域](05-merging.md) | 旁车让行概率随自车动作改变，且低代价急切轨迹超出横向动力学极限 | 动作条件分布 $P(Y \mid O, A)$、期望代价翻转阈值、硬约束可行集 $\mathcal{F}$ vs 软惩罚、$s\text{--}t$ 冲突带 | 推导让行概率临界翻转点，厘清事后 Oracle `minADE` 与在线可执行决策的本质差异 |
 | [6. 模型上线门禁：辛普森悖论与数据年龄](06-release.md) | 新模型总体通过率涨了 $3\%$、单次推理快了 $10\text{ ms}$，雨夜却退化且制动更晚 | 场景级数据隔离、子组分层统计（辛普森悖论）、开闭环背离、端到端数据年龄与仿真同步陷阱 | 拆解 $90\% \to 93\%$ 总体均值掩盖的雨夜 $-15\%$ 退步，以及异步队列积压与同步仿真假象 |
 
-## 二、与十二章主书及完整算例的分工衔接
-
-本系列与[十二章系统导论主书](../../book/index.md#chapter-01)及三份完整算例按深度互补编排，避免同题重复：
-
-| 主书阅读进度 | 配套切入的工程现场课 | 进一步延伸的完整手算链 / 专题 |
-|---|---|---|
-| [第一章](../../book/index.md#chapter-01)：驾驶任务与闭环系统 | [场景 1：AEB 制动时延与建压边界](01-braking.md) | [观测到控制完整算例](../../examples/observation-to-control.md) |
-| [第二、三章](../../book/index.md#chapter-02)：传感器投影、刚体变换与滤波定位 | [场景 2：左转 $SE(3)$ 变换](02-coordinates.md) · [场景 3：行人跟踪方差融合](03-estimation.md) | [数学与状态速查](../math-and-state.md) · [018](../../topics/018-coordinate-frames.md) · [034](../../topics/034-kalman-filter.md) |
-| [第五至七章](../../book/index.md#chapter-05)：多模态预测、约束规划与控制 | [场景 5：匝道汇入期望与约束](05-merging.md) · [场景 1：纵向速度反馈](01-braking.md) | [046](../../topics/046-action-conditioned-prediction.md) · [054](../../topics/054-optimization-planning.md) · [059](../../topics/059-model-predictive-control.md) |
-| [第八、九章](../../book/index.md#chapter-08)：监督学习、网络计算图与生成规划 | [场景 4：特征标准化与批量梯度](04-training.md) | [九参数网络反传算例](../../examples/neural-network-training.md) · [输入到论文算例](../../examples/from-input-to-paper.md) |
-| [第十至十二章](../../book/index.md#chapter-10)：开闭环评测、数据切分与车端发布 | [场景 6：上线门禁、分层回归与数据年龄](06-release.md) | [084 数据切分](../../topics/084-data-splits.md) · [087 实时链路](../../topics/087-realtime-latency.md) · [089 发布回归](../../topics/089-release-regression.md) |
-
 ---
 
-**开始阅读：** [场景 1：AEB 制动时延预算与梯形建压边界](01-braking.md) · [返回十二章主书](../../book/index.md#chapter-01) · [百篇专题总目录](../../catalog.md)
+**开始阅读：** [场景 1：AEB 制动时延预算与梯形建压边界](01-braking.md) · [十二章系统导论](../../book/index.md#chapter-01) · [三份端到端手算算例](../../examples/observation-to-control.md) · [百篇专题总目录](../../catalog.md)

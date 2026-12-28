@@ -212,4 +212,4 @@ for k in range(6):
 
 ---
 
-**继续阅读：** [九参数神经网络完整训练算例](neural-network-training.md) · [从输入特征到论文结论的完整算例](from-input-to-paper.md) · [返回十二章主书](../book/index.md#chapter-02)
+**继续阅读：** [九参数神经网络完整训练算例](neural-network-training.md) · [图像块注意力与规划头梯度手算](from-input-to-paper.md) · [返回十二章主书](../book/index.md#chapter-02)

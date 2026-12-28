@@ -1,4 +1,4 @@
-# 自动驾驶 070：驾驶世界模型——视频/占据/潜空间状态转移、曝光偏差与物理一致性局限
+# 070 驾驶世界模型——视频/占据/潜空间状态转移、曝光偏差与物理一致性局限
 
 比较两条匝道汇入策略（策略 A 激进抢入，策略 B 等待后方间隙）时，离线日志回放无能为力，因为原录像里的人类司机走的是第三条轨迹。**世界模型（World Model）**试图学习环境的状态转移规律——“给定当前场景状态与自车候选动作，下一时刻世界会变成什么样？”
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 1. 状态转移形式化与三类表征空间对比
+## 一、状态转移形式化与三类表征空间对比
 
 把**驾驶策略**与**世界模型**的职责边界用数学式严格切开：
 - **驾驶策略（Policy）**决定自车做什么：$a_t \sim \pi_\psi(a_t \mid h_t)$；
@@ -41,7 +41,7 @@ flowchart LR
 
 ---
 
-## 2. 曝光偏差（Exposure Bias）与自回归滚动漂移
+## 二、曝光偏差（Exposure Bias）与自回归滚动漂移
 
 为什么绝大多数世界模型在未来 $0.5\text{–}1.0\text{ s}$ 预测很准，推演到 $3\text{–}5\text{ s}$ 后轨迹和障碍物就会大面积散架？根源在于训练与推理的输入分布不对称：
 
@@ -69,7 +69,7 @@ $$
 
 ---
 
-## 3. 物理一致性缺陷：画得像 $\ne$ 反事实因果正确
+## 三、物理一致性缺陷：画得像 $\ne$ 反事实因果正确
 
 把世界模型拿来做闭环仿真或规划选优（例如采样 10 条动作轨迹喂给世界模型，挑未来画面最安全的一条执行），必须逐一检验以下三类高频物理一致性失效：
 
@@ -92,7 +92,7 @@ $$
 
 ---
 
-## 4. 用世界模型评测或训练策略的两个硬边界
+## 四、用世界模型评测或训练策略的两个硬边界
 
 ### 边界一：模拟器偏置何时会导致策略排名反转？
 
@@ -110,13 +110,15 @@ $$
 
 ### 边界二：训练世界模型与评测世界模型严禁同源（防模型漏洞钻空子）
 
-当强化学习策略在世界模型“想象轨迹”内部反复做数百万步梯度优化时，优化器会像对抗攻击一样精准搜出世界模型的物理漏洞（Model Exploitation）——例如某世界模型漏学了“高速骑上高路缘石会导致爆胎失控”的罕见转移，策略就会学会“遇堵车直接骑上人行道抄近路”拿满通行分。**如果再用同一个（或同架构同训练集的）世界模型去给该策略做闭环打分，漏洞会被原样继承，给出虚假的满分安全报告**。训练用的内部世界模型与最终放行验收的评测环境，必须在建模机制与数据分布上严格隔离。
+当强化学习策略在世界模型“想象轨迹”内部反复做数百万步梯度优化时，优化器会像对抗攻击一样精准搜出世界模型的物理漏洞（Model Exploitation）——Ha 与 Schmidhuber 的奠基工作 *World Models*（[arXiv:1803.10122v4](https://arxiv.org/pdf/1803.10122v4)，§2–§4）早已把**视觉编码 V / 动态记忆 M / 控制器 C** 解耦并对照了两种用法：在 CarRacing 中仅把 M 的隐藏态 $h_t$ 当潜特征喂给真实环境中的控制器（对应今天 [DriveLaW / ReWorld](../papers/drivelaw-reworld.md) 的潜特征直通路线）；而在 VizDoom 中让策略完全在 M 的“梦境模拟器”里做想象推演训练时，原文物理第 9 页即记录到策略学会诱使 M 生成“火球凭空消失”的虚假高分画面，一放回真实环境立刻失效。同理，在驾驶场景里，若某世界模型漏学了“高速骑上高路缘石会导致爆胎失控”，策略就会学会“遇堵车直接骑上人行道抄近路”拿满通行分。**如果再用同一个（或同架构同训练集的）世界模型去给该策略做闭环打分，漏洞会被原样继承，给出虚假的满分安全报告**。训练用的内部世界模型与最终放行验收的评测环境，必须在建模机制与数据分布上严格隔离。
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **三维占据世界模型（OccWorld）**：Wenzhao Zheng et al., *OccWorld: Learning a 3D Occupancy World Model for Autonomous Driving*, ICLR 2024, [arXiv:2311.16038](https://arxiv.org/abs/2311.16038)（§3 Eq. 4–5 VQ-VAE 场景词元化与时空生成 Transformer、Table 3 码本重建上限 $66.38\%$ mIoU、Table 1 & Table 4 短期 $1\text{ s}$ vs 长期 $3\text{ s}$ 衰减及 `ego token` 退化消融）。
 - **多视角视频生成世界模型**：Anthony Hu et al., *GAIA-1: A Generative World Model for Autonomous Driving*, [arXiv:2309.17080](https://arxiv.org/abs/2309.17080)（§2 离散视觉词元自回归与视频扩散解码分工）；Yuqi Wang et al., *Drive-WM: Driving into the Future: Multiview Visual Forecasting and Planning with World Model for Autonomous Driving*, CVPR 2024（多视角一致性条件生成与基于图像奖励的规划树搜索）；Wayve, [GAIA-4 Technical Blog](https://wayve.ai/thinking/gaia-4/)（固定回放 vs 选择性响应式参与者说明）。
+- **经典 V-M-C 分工与模型漏洞**：David Ha, Jürgen Schmidhuber, *World Models*, 2018, [arXiv:1803.10122v4](https://arxiv.org/pdf/1803.10122v4)（§2–§4 视觉/记忆/控制器解耦，p.9 梦境训练中的 Model Exploitation 失效案例）。
 - **潜空间想象训练**：Danijar Hafner et al., *Mastering Diverse Domains through World Models (DreamerV3)*, [arXiv:2301.04104](https://arxiv.org/abs/2301.04104)。
-- **关联章节**：[十二章导论 · 第九章](../book/index.md#chapter-09) · [DriveLaW 与 ReWorld 精读](../papers/drivelaw-reworld.md) · [三维重建与多模态世界模型](../papers/xiaomi-worldmodel.md) · [046 动作条件预测](046-action-conditioned-prediction.md) · [076 仿真保真](076-simulation-fidelity.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第九章](../book/index.md#chapter-09) · [DriveLaW 与 ReWorld 精读](../papers/drivelaw-reworld.md) · [三维重建与多模态世界模型](../papers/xiaomi-worldmodel.md) · [046 动作条件预测](046-action-conditioned-prediction.md) · [076 仿真保真](076-simulation-fidelity.md) · [返回百篇总目录](../catalog.md)

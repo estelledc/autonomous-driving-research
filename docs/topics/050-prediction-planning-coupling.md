@@ -78,5 +78,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第五章 别人接下来会怎么走：预测与交互](../book/index.md#chapter-05) · [第六章 自己应该怎么走：规划是一场有约束的选择](../book/index.md#chapter-06)
+- **对应导论章节**：[主书第 5 章：运动预测与多智能体交互](../book/index.md#chapter-05) · [主书第 6 章：运动规划与轨迹优化](../book/index.md#chapter-06)
 - **上一篇**：[049 预测指标：时间聚合与候选选择规则](049-prediction-metrics.md) · **下一篇**：[051 行为规划：规则、候选与状态转换](051-behavior-planning.md) · [返回百篇总目录](../catalog.md)

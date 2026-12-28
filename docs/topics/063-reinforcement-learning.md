@@ -1,4 +1,4 @@
-# 自动驾驶 063：强化学习与后训练——奖励设计、安全约束与 GRPO 微调
+# 063 强化学习与后训练——奖励设计、安全约束与 GRPO 微调
 
 纯模仿学习只能告诉模型“哪条轨迹长得像人类录像”，没法直接告诉模型“偏离专家轨迹 $0.3\text{ m}$ 是安全借道，而偏离向另一侧 $0.3\text{ m}$ 会撞上路缘”。**强化学习（Reinforcement Learning, RL）**把驾驶建模为序列决策问题，通过闭环交互或轨迹采样直接最大化长期累积回报，既能训练特权规划教师（如 Roach、Think2Drive、DriveZero），也已成为端到端大模型与驾驶 VLA 的核心**后训练（Post-training）**手段（如 AlphaDrive、ReCogDrive、Alpamayo-R1、RAD）。
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 驾驶马尔可夫决策过程、时间折扣与期望风险抵消
+## 一、驾驶马尔可夫决策过程、时间折扣与期望风险抵消
 
 在部分可观测马尔可夫决策过程（POMDP）中，策略 $\pi_\theta(a_t \mid h_t)$ 根据历史观测 $h_t$ 输出动作 $a_t$（离散元动作、连续控制量 $[\delta, a]$ 或完整未来轨迹），环境按转移分布 $s_{t+1} \sim P(\cdot \mid s_t, a_t)$ 推进并返回标量奖励 $r_t$。有限时域折扣回报定义为：
 
@@ -48,7 +48,7 @@ $$
 
 ---
 
-## 2. 从价值估计、PPO 到驾驶大模型的 GRPO 后训练
+## 二、从价值估计、PPO 到驾驶大模型的 GRPO 后训练
 
 不同强化学习范式在自动驾驶栈中承担完全不同的分工：
 
@@ -83,7 +83,7 @@ $$
 
 ---
 
-## 3. 工程失效边界：仿真器偏置与验收铁律
+## 三、工程失效边界：仿真器偏置与验收铁律
 
 阅读任何驾驶强化学习方法时，必须守住三条验收边界：
 
@@ -93,9 +93,10 @@ $$
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **约束强化学习（CPO）**：Joshua Achiam et al., *Constrained Policy Optimization*, ICML 2017, [PMLR v70](https://proceedings.mlr.press/v70/achiam17a/achiam17a.pdf)（§4 CMDP 期望代价预算定义）。
 - **离线强化学习分布偏移**：Sergey Levine et al., *Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems*, [arXiv:2005.01643v3](https://arxiv.org/abs/2005.01643v3)（§4.2 分布外动作过估计）。
 - **驾驶 VLM / 扩散规划 GRPO 后训练**：Bo Jiang et al., *AlphaDrive: Unleashing the Power of VLMs in Autonomous Driving via Reinforcement Learning and Reasoning*, [arXiv:2503.07608](https://arxiv.org/abs/2503.07608)（Algorithm 1 四项规划奖励与 Table 2–3 消融）；Yongkang Li et al., *ReCogDrive: A Reinforced Cognitive Framework for End-to-End Autonomous Driving*, ICLR 2026, [arXiv:2506.08052v2](https://arxiv.org/abs/2506.08052v2)（§4.3 Eq. 9–12 DiffGRPO、Table 2–3 子指标取舍）；Hao Gao et al., *RAD: Training an End-to-End Driving Policy via Large-Scale 3DGS-based Reinforcement Learning*, NeurIPS 2025（3DGS 闭环 PPO + IL 正则交替更新）。
-- **关联章节**：[十二章导论 · 第八章](../book/index.md#chapter-08) · [ReCogDrive 精读](../papers/recogdrive.md) · [DriveZero 精读](../papers/drivezero.md) · [068 Alpamayo](068-alpamayo.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第八章](../book/index.md#chapter-08) · [ReCogDrive 精读](../papers/recogdrive.md) · [DriveZero 精读](../papers/drivezero.md) · [068 Alpamayo](068-alpamayo.md) · [返回百篇总目录](../catalog.md)

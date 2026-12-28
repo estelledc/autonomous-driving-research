@@ -7,7 +7,7 @@
 - **上半场 DriveLaW**（CVPR 2026，[arXiv:2512.23421](https://arxiv.org/abs/2512.23421)）：把过去“视频生成头与规划头并排挂在骨干后面各干各的（并联）”，改造成**串联式世界—动作模型（Chained World-Action Model, WAM）**——直接把视频扩散模型在**第 $1$ 步去噪前向**中产生的各层中间特征缓存下来喂给扩散规划器，规划时根本不用等完整未来视频解码出来。
 - **下半场 ReWorld**（[arXiv:2606.27504v2](https://arxiv.org/abs/2606.27504v2)）：不改 DriveLaW 的推理架构，专门治理串联通路上的**三大表示瓶颈**——给视频网络中间层加上未来流目标深度监督、强迫动作网络在交叉注意力之后留住刚读到的世界特征、再用仿真器筛出“几何紧贴专家但评分极低”的难负样本把危险近邻轨迹推开。
 
-前置基础可对照 [基础对读中的 World Models](../foundations/foundations-to-frontiers.md)、[070 世界模型](../topics/070-world-models.md)、[模型基础里的注意力与梯度](../foundations/models-and-papers.md) 及 [003 评测循环](../topics/003-evaluation-loops.md)。
+前置基础可对照 [070 世界模型](../topics/070-world-models.md)、[图像块注意力与规划头梯度手算](../examples/from-input-to-paper.md) 及 [003 评测循环](../topics/003-evaluation-loops.md)。
 
 ---
 

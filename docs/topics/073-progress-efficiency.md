@@ -1,4 +1,4 @@
-# 自动驾驶 073：通行效率指标——路线弧长进度、专家归一化、生存偏差与乘积聚合
+# 073 通行效率指标——路线弧长进度、专家归一化、生存偏差与乘积聚合
 
 如果不考核通行效率，自动驾驶最安全的策略就是**挂驻车挡原地不动**——碰撞率为 $0$，越界率为 $0$，舒适度满分。反过来，如果把“累计行驶里程长”或“成功样本平均耗时短”当成效率高，原地绕环岛刷里程的车、以及十次抢行撞毁八次但侥幸冲过两次的激进车，都会排到榜单第一名。
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 累计里程 $\ne$ 沿路线净进度（Frenet 弧长投影）
+## 一、累计里程 $\ne$ 沿路线净进度（Frenet 弧长投影）
 
 在道路拓扑图上，效率关心的不是车轮滚过了多少米，而是车辆沿**目标导航路线（Target Route）**向终点推进了多少弧长 $s$。
 
@@ -15,7 +15,7 @@
 
 ---
 
-## 2. `nuPlan` 相对专家进度源码：为什么原地不动也能拿满分 `1.0`？
+## 二、`nuPlan` 相对专家进度源码：为什么原地不动也能拿满分 `1.0`？
 
 在截取 $15\text{ s}$ 真实交通日志的闭环片段（如 nuPlan）中，场景结束并不代表抵达城市导航终点。为了衡量自车在这 $15\text{ s}$ 窗口内推进得够不够，固定提交（`e924167`）的 `ego_progress_along_expert_route.py` 将自车净进度 $p_e$ 与同一窗口内人类专家净进度 $p_x$ 做带下限截断的比值归一化（默认最小距离阈值 $\tau = 2.0\text{ m}$）：
 
@@ -39,7 +39,7 @@ $$
 
 ---
 
-## 3. 完成比例、全程成功率与耗时的“幸存者偏差”
+## 三、完成比例、全程成功率与耗时的“幸存者偏差”
 
 在长路线点到点评测（如 CARLA Leaderboard 2.1 或 Bench2Drive）中，必须同时拆分报告三个量，缺一不可：
 
@@ -64,7 +64,7 @@ CARLA Leaderboard 2.1 官方协议将非正常结束严格拆分为不同事件�
 
 ---
 
-## 4. 综合分聚合定律：乘积的均值 $\ne$ 均值的乘积
+## 四、综合分聚合定律：乘积的均值 $\ne$ 均值的乘积
 
 为防止策略靠“多闯几个红灯换取更高完成度”或“提前熄火保违规分”，CARLA Leaderboard 与 Bench2Drive 采用**逐路线完成度 $R_i \in [0, 100]$ 乘以违规衰减系数 $P_i \in (0, 1]$** 定义单路线驾驶分，再跨 $N$ 条路线取平均：
 
@@ -85,10 +85,11 @@ $$
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **`nuplan-devkit` 固定提交源码**（commit `e9241677997dd86bfc0bcd44817ab04fe631405b`）：
   - [`ego_progress_along_expert_route.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/evaluation_metrics/common/ego_progress_along_expert_route.py)（道路块基线弧长累计、无路线缺省满分与 $\tau = 2\text{ m}$ 截断比值公式）；
   - [`ego_is_making_progress.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/evaluation_metrics/common/ego_is_making_progress.py)（进度比值布尔门槛判定）。
 - **CARLA Leaderboard 2.1 评测协议与版本演进说明**：[CARLA Evaluation and Metrics v2.1](https://leaderboard.carla.org/evaluation_v2_1/)（逐路线 $R_i P_i$ 聚合与四类终止事件定义）；[CARLA Leaderboard Overview](https://leaderboard.carla.org/)（2.0 至 2.1 封堵“提前停车套利”的违规计分修正说明）。
-- **关联章节**：[十二章导论 · 第十章](../book/index.md#chapter-10) · [055 时空规划](055-spatiotemporal-planning.md) · [071 碰撞指标](071-collision-metrics.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [078 Bench2Drive](078-bench2drive.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第十章](../book/index.md#chapter-10) · [055 时空规划](055-spatiotemporal-planning.md) · [071 碰撞指标](071-collision-metrics.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [078 Bench2Drive](078-bench2drive.md) · [返回百篇总目录](../catalog.md)

@@ -1,6 +1,4 @@
-# 自动驾驶 085：合成数据与场景重建——外观、动力学与因果交互的一致性边界
-
-> 相关专题：[076 仿真保真度](076-simulation-fidelity.md) · [083 4D 自动标注](083-labeling.md) · [084 数据切分](084-data-splits.md) · [前沿论文：AutoMine 与 DriveMRP](../papers/xiaomi-data.md)
+# 085 合成数据与场景重建——外观、动力学与因果交互的一致性边界
 
 为了补齐雨天夜间“公交站行人横穿”的稀缺数据，团队用图像生成模型把晴天实采视频批量渲染出逼真的雨滴、路面水膜反光和灰暗天空，喂给端到端模型重训。离线视觉检测分确实涨了，但实车一上湿滑路面仍然刹不住——因为视频风格迁移只改了**相机像素外观**，原录像里干燥沥青路面的专家晚刹轨迹标签原封不动，模型学到的反而是“哪怕下大雨，也可以等到离行人 $13\text{ m}$ 再按干地减速度重刹”。
 
@@ -64,10 +62,12 @@ AdvSim（Wang et al., AAAI 2021, §3.2–3.3）专门验证了第 1 步的必要
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** CARLA Simulator Documentation. *World and client — Weather*. https://carla.readthedocs.io/en/latest/core_world/ （核对 `WeatherParameters` 仅改变相机视觉渲染效果、不自动改变车辆轮胎物理附着的接口说明。）
 - **[2]** Jingkang Wang et al. *AdvSim: Generating Safety-Critical Scenarios for Self-Driving Vehicles*, AAAI 2021 (arXiv:2101.06549), §3.2 Adversarial Behaviors & §3.3 LiDAR Simulation. （核对物理可行行为扰动与激光点云遮挡射线同步重建机制。）
 - **[3]** Wayve. *Introducing GAIA-1: A Generative World Model for Autonomous Driving*, 2023-06-17 (arXiv:2309.17080). https://wayve.ai/thinking/introducing-gaia1/ （核对视频、文本与动作多模态条件输入到未来视频令牌生成的接口边界。）
 - **[4]** Waymo LLC. *Waymo's Collision Avoidance Testing*, 2022-12-14. https://waymo.com/blog/2022/12/waymos-collision-avoidance-testing/ （核对从实采记录构造参数化位置/速度变体与闭环对比流程。）
 - **[5]** Westlake University, Xiaomi EV & Zhejiang University. *DriveMRP: Motion Risk Prediction with Synthetic High-Risk Data*（站内解读见 [AutoMine 与 DriveMRP](../papers/xiaomi-data.md)）。
+
+关联阅读：[076 仿真保真度](076-simulation-fidelity.md) · [083 4D 自动标注](083-labeling.md) · [084 数据切分](084-data-splits.md) · [前沿论文：AutoMine 与 DriveMRP](../papers/xiaomi-data.md) · [返回百篇总目录](../catalog.md)

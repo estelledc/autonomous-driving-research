@@ -1,6 +1,4 @@
-# 自动驾驶 096：Robotaxi 单位经济账本——BOM 折旧、人车比、空驶率、算力电耗与每收费公里盈亏平衡
-
-> 相关专题：[086 车端推理](086-onboard-inference.md) · [090 远程协助](090-remote-assistance.md) · [095 Robotaxi 准入法规](095-china-robotaxi-permits.md) · [097 规模扩张与红队测试](097-scaling.md)
+# 096 Robotaxi 单位经济账本——BOM 折旧、人车比、空驶率、算力电耗与每收费公里盈亏平衡
 
 一家 Robotaxi 企业在同一季度可以同时公布两份看似自相矛盾的财务事实：一边宣布某城市第七代无人车实现“单车单位经济模型（Unit Economics, UE）收支平衡”，另一边季度合并财报却显示公司单季营业亏损超过六千万美元。
 
@@ -102,7 +100,9 @@ $$L_{\text{paid}}^* = \frac{F_{\text{dep}} + \frac{S_{\text{shift}} W_{\text{op}
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Pony.ai Inc. *Pony.ai Achieved Gen-7 Robotaxi Unit Economics Breakeven in Shenzhen*, Press Release, 2026-03-02. https://ir.pony.ai/news-releases/news-release-details/pony-ai-inc-achieved-gen-7-robotaxi-ue-breakeven-shenzhen （核对深圳单城样本日均净收入 $338\text{ 元}$、日均 $23\text{ 单}$ 及折旧/充电/维保/远程协助/保险/地面人员/停车/网络八项成本扣除范围说明。）
 - **[2]** Pony.ai Inc. *Pony.ai Reports Unaudited Second Quarter 2026 Financial Results*, Press Release, 2026-08-18. https://ir.pony.ai/news-releases/news-release-details/pony-ai-inc-reports-second-quarter-2026-financial-results-total （核对季度总收入 $3{,}622.0\text{ 万美元}$、Robotaxi 业务收入 $1{,}207.3\text{ 万美元}$ 含联合部署收入及公司营业亏损 $6{,}570\text{ 万美元}$ 报表口径。）
+
+关联阅读：[086 车端推理](086-onboard-inference.md) · [090 远程协助](090-remote-assistance.md) · [095 Robotaxi 准入法规](095-china-robotaxi-permits.md) · [097 规模扩张与红队测试](097-scaling.md) · [返回百篇总目录](../catalog.md)

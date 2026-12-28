@@ -1,6 +1,4 @@
-# 自动驾驶 090：远程协助 vs 远程驾驶——控制权边界、链路时延与排队容量模型
-
-> 相关专题：[087 实时链路](087-realtime-latency.md) · [088 最小风险策略与降级](088-degradation.md) · [095 Robotaxi 准入法规](095-china-robotaxi-permits.md) · [096 单位经济账本](096-unit-economics.md)
+# 090 远程协助 vs 远程驾驶——控制权边界、链路时延与排队容量模型
 
 一辆车内无安全员的 Robotaxi 在临时改道的市政施工路口稳稳停住：一排锥桶斜跨过双黄线，交警手势指向对向借道走廊，车端模型对“当前是否允许借用逆向车道绕行”置信度不足，向云端运营中心发起求助。看到后台坐着一排面对多屏画面的远程座席，外界常产生两种截然相反的误判：一种认为“所谓无人驾驶不过是后台拿方向盘远程遥控开车”；另一种认为“后台只点鼠标给建议、不碰方向盘，所以既没有安全风险，一个人也能轻松看管几百辆车”。
 
@@ -90,8 +88,10 @@ $$a = \frac{\Lambda}{\mu} = \frac{100}{20} = 5.0\text{ Erlangs（爱尔兰，即
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Waymo LLC. *Fleet Response: How Waymo Supports Rider-Only Vehicles in Ambiguous Situations*, Waymo Blog, 2024-05-21. https://waymo.com/blog/2024/05/fleet-response/ （核对车端主动请求、多视角与 3D 场景上下文展示、候选路径/语义建议与车端独立控制边界。）
 - **[2]** Waymo LLC. *Advice, Not Control: The Role of Remote Assistance*, Waymo Blog, 2026-02-17. https://waymo.com/blog/shorts/advice-not-control-the-role-of-remote-assistance/ （核对按请求响应而非持续盯屏、车端可拒绝建议及单向通信延迟中位数的限定口径。）
 - **[3]** Waymo Support. *Ride Interruptions — Autonomous Recovery, Rider Support, and Roadside Assistance*. https://support.google.com/waymo/answer/9699657?hl=en
+
+关联阅读：[087 实时链路](087-realtime-latency.md) · [088 最小风险策略与降级](088-degradation.md) · [095 Robotaxi 准入法规](095-china-robotaxi-permits.md) · [096 单位经济账本](096-unit-economics.md) · [返回百篇总目录](../catalog.md)

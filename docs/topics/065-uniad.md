@@ -1,4 +1,4 @@
-# 自动驾驶 065：UniAD——全栈查询串联接口、规划头设计与消融拆解
+# 065 UniAD——全栈查询串联接口、规划头设计与消融拆解
 
 自车准备向左变道汇入主路，左后方一辆轿车正高速逼近。要做出不刮蹭也不死锁的变道轨迹，系统不能只知道“左后方 $15\text{ m}$ 有个框”：它必须持续跟踪这辆车的历史速度（跟踪）、看清左侧虚线是否允许跨越（在线建图）、预判对方未来 $3\text{ s}$ 会加速抢行还是维持车道（运动预测）、确认自车即将扫过的地面网格届时是否被占据（占用预测），最后生成自车轨迹。
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 全栈 Query 串联架构与张量流向
+## 一、全栈 Query 串联架构与张量流向
 
 对照原论文 Figure 2，不要把它看成“从左到右一条单线管道”，而要盯紧**圆圈 `B`（稠密 BEV 特征）**、**方形实例/地图/网格 Query**以及**三角形/空心圆标出的自车专属查询（Ego-vehicle Query）**这三条并行交汇的数据流：
 
@@ -31,7 +31,7 @@
 
 ---
 
-## 2. 规划头（Planner）：查询融合、梯度边界与牛顿法避障优化
+## 二、规划头（Planner）：查询融合、梯度边界与牛顿法避障优化
 
 红色 `Planner`（§2.4 Eq. 9–11 及官方实现 `planning_head.py`）并非只看占用图，而是汇合了四路信息并在训练期与推理期采用不同计算路径：
 
@@ -58,7 +58,7 @@ $$
 
 ---
 
-## 3. 原表消融精读：为什么碰撞率降了 $24.5\%$，L2 误差反而升高了？
+## 三、原表消融精读：为什么碰撞率降了 $24.5\%$，L2 误差反而升高了？
 
 打开原论文物理第 8 页 Table 10，逐行追踪规划头三项核心设计（`BEV Att.` 查询回读 BEV、`Col. Loss` 训练碰撞损失、`Occ. Optim.` 推理占用优化）在 nuScenes 验证集 $1\text{s} / 2\text{s} / 3\text{s}$ 上的真实作用：
 
@@ -76,7 +76,7 @@ $$
 
 ---
 
-## 4. 失效边界与工程代价
+## 四、失效边界与工程代价
 
 1. **高算力与高时延代价**：五个级联 Transformer 模块外加稠密占用解码与多打靶优化带来了沉重的车端部署负担。据后续 VAD（Jiang et al., ICCV 2023, Table 1）基准实测，UniAD 在单张服务端 Tesla A100 GPU 上单帧推理耗时达 **$555.6\text{ ms}$（仅 $1.8\text{ FPS}$）**，无法不经裁剪直接满足车端 $10\text{ Hz}$（$\le 100\text{ ms}$）实时控制闭环。
 2. **场景中心联合注意 $\ne$ 反事实博弈响应**：MotionFormer 让自车查询与旁车查询互做注意力，能捕捉常规协同分布；但它**并没有把“自车未来准备强行切入还是礼让”的多个候选动作分别喂进去重算旁车反应**（动作条件交互见 [046 动作条件预测](046-action-conditioned-prediction.md)）。
@@ -84,9 +84,10 @@ $$
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **UniAD 原文**：Yihan Hu et al., *Planning-oriented Autonomous Driving*, CVPR 2023 Best Paper, [arXiv:2212.10156v2](https://arxiv.org/pdf/2212.10156v2)（§2.1–2.5 全栈模块与 Eq. 1–11、Figure 2、Table 2 全栈模块消融、Table 7 主结果、Table 10 规划头消融、Supplementary 训练冻结配置与 Fig. 12–14）。
 - **固定提交源码参考**：OpenDriveLab/UniAD commit `40eba340477e80c0339efd2d942d1205a6c8f7fe`（`uniad_e2e.py` 模块串联、`planning_head.py` 模式池化/跟踪支路 `detach`/推理占用优化分支、`planning_metrics.py` 开环碰撞几何统计）。
 - **闭环与时延独立对照**：Bo Jiang et al., *VAD*, ICCV 2023, Table 1（A100 推理帧率对照）；Xiaosong Jia et al., *Bench2Drive*, NeurIPS 2024, Table 3–4（CARLA 220 路线闭环重测数据）。
-- **关联章节**：[十二章导论 · 第十一章](../book/index.md#chapter-11) · [064 模块化与端到端](064-modular-end-to-end.md) · [066 BEVFormer](066-bevformer.md) · [067 VAD](067-vad.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第十一章](../book/index.md#chapter-11) · [064 模块化与端到端](064-modular-end-to-end.md) · [066 BEVFormer](066-bevformer.md) · [067 VAD](067-vad.md) · [返回百篇总目录](../catalog.md)

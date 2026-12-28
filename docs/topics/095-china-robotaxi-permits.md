@@ -1,6 +1,4 @@
-# 自动驾驶 095：Robotaxi 准入法规与运营域——测试示范分级、有效服务交集与远程人车比
-
-> 相关专题：[010 运行设计域 ODD](010-odd.md) · [090 远程协助](090-remote-assistance.md) · [091 SAE L2/L3/L4 职责边界](091-product-roles.md) · [096 单位经济账本](096-unit-economics.md)
+# 095 Robotaxi 准入法规与运营域——测试示范分级、有效服务交集与远程人车比
 
 每当行业出现“某车企在某市获批全无人商业化牌照、覆盖区域达数百平方公里”的新闻时，若不拆解背后的准入法规条款与路网拓扑约束，极易把“拿到某阶段试点批文”直接等同于“全城全天候随便打车且即将盈利”。
 
@@ -70,10 +68,12 @@ $$\mathcal{S}(t) = \mathcal{P}_{\text{permit}} \;\cap\; \mathcal{T}_{\text{ODD}}
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** 工业和信息化部、公安部、交通运输部. 《智能网联汽车道路测试与示范应用管理规范（试行）》（工信部联通装〔2021〕97 号），第二条、第二十七条. https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202204/t20220411_2671015.html
 - **[2]** 广州市南沙区人民政府门户网站. 《全无人自动驾驶车在南沙上路（首批 17 辆车内无安全员出行服务报道）》，2023-04-27. https://www.gzns.gov.cn/tzns/tzdt/nsdt/content/post_8951958.html
 - **[3]** 广州市南沙区人民政府门户网站. 《南沙智能网联汽车商业化混行试点与收费运营进展报道》，2024-02-09. https://www.gzns.gov.cn/zwgk/rdzt/yhyshj/ysdt/content/post_9490138.html
 - **[4]** Pony.ai Inc. *Pony.ai Kicks Off Fully Driverless Commercial Services with Gen-7 Robotaxi*, Press Release, 2025-11-06. https://ir.pony.ai/news-releases/news-release-details/pony-ai-inc-kicks-fully-driverless-commercial-services-gen-7
 - **[5]** 交通运输部办公厅. 《自动驾驶汽车运输安全服务指南（试行）》（交办运〔2023〕66 号），第六部分“人员配备”（远程安全员配置条件及人车比不低于 $1:3$ 规定）. https://xxgk.mot.gov.cn/jigou/ysfws/202312/t20231205_3962490.html
+
+关联阅读：[010 运行设计域 ODD](010-odd.md) · [090 远程协助](090-remote-assistance.md) · [091 SAE L2/L3/L4 职责边界](091-product-roles.md) · [096 单位经济账本](096-unit-economics.md) · [返回百篇总目录](../catalog.md)

@@ -108,5 +108,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第六章 自己应该怎么走：规划是一场有约束的选择](../book/index.md#chapter-06) · [第七章 让计划真正发生：控制与实时反馈](../book/index.md#chapter-07)
+- **对应导论章节**：[主书第 6 章：运动规划与轨迹优化](../book/index.md#chapter-06) · [主书第 7 章：车辆控制与实时链路](../book/index.md#chapter-07)
 - **上一篇**：[056 风险规划：概率、后果与最坏情况](056-risk-planning.md) · **下一篇**：[058 轨迹跟踪：横向和纵向控制](058-trajectory-tracking.md) · [返回百篇总目录](../catalog.md)

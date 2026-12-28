@@ -1,4 +1,4 @@
-# 自动驾驶 079：安全案例（Safety Case）——结构化论证、物理前提分解与变更失效传播
+# 079 安全案例（Safety Case）——结构化论证、物理前提分解与变更失效传播
 
 拿出一摞厚厚的测试报告说“我们的车在仿真里跑了一亿公里、实车路测两百万公里，所以这辆车很安全”，在系统安全工程里**不构成有效的安全论证**。原因很简单：如果这两百万公里全在阳光明媚的凤凰城干爽宽路上跑完，它对“上海梅雨季夜间施工路段的制动安全”没有任何支撑力；如果昨天刚升级了一版视觉主干权重，旧版本攒下的两百万公里行为分布证据也可能在今晚失效。
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 结构化论证骨架（GSN 范式）：先把“安全”收窄到可证伪命题
+## 一、结构化论证骨架（GSN 范式）：先把“安全”收窄到可证伪命题
 
 在目标结构化符号（Goal Structuring Notation, GSN）与 UL 4600 框架下，“这辆车很安全”是一句无法检验的废话。合格的顶层安全主张必须先锁死**系统对象版本**与**运行环境上下文（Context / ODD）**：
 
@@ -31,7 +31,7 @@ flowchart TD
 
 ---
 
-## 2. 物理不等式锚定分解：少测一个尾部参数，整条论证即刻崩塌
+## 二、物理不等式锚定分解：少测一个尾部参数，整条论证即刻崩塌
 
 为什么论证策略（Strategy）不能靠拍脑袋列几个模块名，而必须写出物理守恒不等式？用行人避碰的纵向停车裕度方程走一遍定量敏感度审计，就能看清每一份证据必须卡住哪个物理上界。
 
@@ -56,7 +56,7 @@ $$
 
 ---
 
-## 3. 多支柱证据的“共模盲区”与运行时前提维持
+## 三、多支柱证据的“共模盲区”与运行时前提维持
 
 UL 4600 第三版与 Waymo 公开安全框架均强调：不能单靠路测刷里程门槛，而必须组合**形式化分析、大规模仿真、封闭场地极限测试、公共道路测试**多支柱证据（Multi-pillar Evidence）。但审计多份证据时必须严查两件事：
 
@@ -75,7 +75,7 @@ UL 4600 第三版与 Waymo 公开安全框架均强调：不能单靠路测刷�
 
 ---
 
-## 4. 变更影响分析（Change Impact Analysis）：换模型、换车、扩城后哪些旧证据作废？
+## 四、变更影响分析（Change Impact Analysis）：换模型、换车、扩城后哪些旧证据作废？
 
 自动驾驶软件每周迭代模型权重、扩展新城区或适配新底盘。既不能每次改一行代码就重跑几百万公里实车测试，也绝不能把旧版本的安全证书直接贴到新版本上。Waymo 2025 年公开部署就绪度（Readiness）评估方法将**安全相关软件发布、新运营城市扩展、新车辆硬件平台切换**列为必须重新触发安全案例差异审计的三类变更：
 
@@ -87,8 +87,9 @@ UL 4600 第三版与 Waymo 公开安全框架均强调：不能单靠路测刷�
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **自动驾驶安全案例标准与多支柱证据原则**：UL Standards & Engagement / UL Solutions, [ANSI/UL 4600 Standard for Safety for the Evaluation of Autonomous Products (Edition 3 Overview)](https://www.ul.com/news/ul-4600-edition-3-updates-incorporate-autonomous-trucking)（ODD 限定论证、传感器技术中立、不设单一通用路测里程死门槛而要求分析/仿真/场地/路测多源证据互补）。
 - **工业界安全案例架构与变更就绪度框架**：Waymo Safety Blog, [*A Blueprint for AV Safety* (2023-03)](https://waymo.com/blog/2023/03/a-blueprint-for-av-safety-waymos/)（安全案例分层、验收准则充分性及论证/证据/实现三层可信度审查）与 [*Safe to Deploy* (2025-06)](https://waymo.com/blog/2025/06/safe-to-deploy/)（软件更新、扩区、车型平台切换的重新评估触发机制与部署后持续监控闭环）。
-- **关联章节**：[十二章导论 · 第十二章](../book/index.md#chapter-12) · [010 ODD](010-odd.md) · [075 场景覆盖](075-scenario-coverage.md) · [080 功能安全与 SOTIF](080-functional-safety-sotif.md) · [089 发布回归](089-release-regression.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第十二章](../book/index.md#chapter-12) · [010 ODD](010-odd.md) · [075 场景覆盖](075-scenario-coverage.md) · [080 功能安全与 SOTIF](080-functional-safety-sotif.md) · [089 发布回归](089-release-regression.md) · [返回百篇总目录](../catalog.md)

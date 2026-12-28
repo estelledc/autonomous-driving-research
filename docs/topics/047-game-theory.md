@@ -99,5 +99,5 @@ flowchart LR
 
 ---
 
-- **对应导论章节**：[第五章 别人接下来会怎么走：预测与交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
+- **对应导论章节**：[主书第 5 章：运动预测与多智能体交互](../book/index.md#chapter-05) · [核心术语速查](../glossary.md)
 - **上一篇**：[046 动作条件预测：自车计划与他车响应](046-action-conditioned-prediction.md) · **下一篇**：[048 分布外行为：陌生条件、置信度与检测](048-ood-behavior.md) · [返回百篇总目录](../catalog.md)

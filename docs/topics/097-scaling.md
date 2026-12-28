@@ -1,6 +1,4 @@
-# 自动驾驶 097：跨城跨车型规模扩张与红队对抗测试——分布偏移、动力学适配与主动寻错
-
-> 相关专题：[020 传感器布局](020-sensor-layout.md) · [057 车辆模型](057-vehicle-models.md) · [079 安全案例](079-safety-case.md) · [089 发布门禁与回归](089-release-regression.md) · [096 单位经济账本](096-unit-economics.md)
+# 097 跨城跨车型规模扩张与红队对抗测试——分布偏移、动力学适配与主动寻错
 
 一套自动驾驶系统已经在阳光充足、棋盘格宽马路的平原城市稳定跑完了数千万公里。此时团队推进“规模扩张”，面前摆着三件截然不同的工程任务：在原城市从 $200$ 辆同款车扩充到 $2{,}000$ 辆；把同一套软件迁移到轴距加长 $40\text{ cm}$ 的新一代商务舱车型上；或者进军多雾多雪、高架桥坡陡弯急且电瓶车密集穿插的新城市。
 
@@ -74,10 +72,12 @@ $$\theta^* = \arg\min_{\theta \in \Theta_{\text{valid}}} J_{\text{safety}}\!\big
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Waymo LLC. *Safe to Deploy: Evaluating Readiness Across Software Updates, New Regions, and Vehicle Platforms*, 2025-06-16. https://waymo.com/blog/2025/06/safe-to-deploy/
 - **[2]** Waymo LLC. *Safe, Routine, Ready: Autonomous Driving in New Cities*, Waymo Blog, 2025-11-18. https://waymo.com/blog/2025/11/safe-routine-ready-autonomous-driving-in-new-cities/ （核对新城基线对比、地方交通特征识别调整以及“开始无人运行”与“向公众开放乘车”的分阶段边界。）
 - **[3]** Waymo LLC. *Rider-Only Operations on the 6th-Generation Waymo Driver*, Waymo Blog, 2026-02-12. https://www.waymo.com/blog/2026/02/ro-on-6th-gen-waymo-driver/ （核对跨车型平台适配、冬季多模态传感器清洁设计及分批开放节奏。）
 - **[4]** Jingkang Wang et al. *AdvSim: Generating Safety-Critical Scenarios for Self-Driving Vehicles*, AAAI 2021 (arXiv:2101.06549), §3.2–3.4 & §4.1. （核对运动学约束下的对抗行为搜索与激光雷达点云遮挡同步仿真证伪机制。）
 - **[5]** Waymo LLC. *Waymo's Collision Avoidance Testing*, 2022-12-14. https://waymo.com/blog/2022/12/waymos-collision-avoidance-testing/
+
+关联阅读：[020 传感器布局](020-sensor-layout.md) · [057 车辆模型](057-vehicle-models.md) · [079 安全案例](079-safety-case.md) · [089 发布门禁与回归](089-release-regression.md) · [096 单位经济账本](096-unit-economics.md) · [返回百篇总目录](../catalog.md)

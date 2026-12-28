@@ -1,6 +1,4 @@
-# 自动驾驶 084：场景级数据切分——相邻帧时间泄漏、窗口重叠与评测独立性
-
-> 相关专题：[075 场景覆盖](075-scenario-coverage.md) · [081 数据闭环](081-data-loop.md) · [083 4D 自动标注](083-labeling.md) · [主书第 10 章](../book/index.md#chapter-10)
+# 084 场景级数据切分——相邻帧时间泄漏、窗口重叠与评测独立性
 
 一段 $20\text{ s}$、$10\text{ Hz}$ 的公交站行人横穿录像共有 $200$ 帧。如果把这 $200$ 张图片文件名打乱，随机抽 $80\%$（$160$ 帧）放进 `train/`、$20\%$（$40$ 帧）放进 `test/`，训练出的检测或端到端规划模型在 `test/` 上会拿到极其惊艳的分数——因为测试集里第 $5.2\text{ s}$ 那张图的左右邻居（第 $5.1\text{ s}$ 和第 $5.3\text{ s}$，自车仅移动了 $1\text{ m}$）几乎原封不动地躺在训练集里。
 
@@ -20,7 +18,7 @@
 | **空间区块 / 城市级（`geo_tile` / `city_id`）** | 按 GPS 空间网格（带缓冲区）或城市彻底物理隔离 | **未见过的道路几何与新区域**泛化能力 | 城市迁移同时改变了建筑外观、标线与交通流风格，指标下降需拆解归因 |
 | **严格时间轴切分（$t \le t_0$ vs $t > t_0 + \Delta$）** | 模拟真实上线：只用历史数据建模，预测未来时期 | 随季节、交通演化与路网更新的**时间外推**能力 | 若使用了未来测绘的高精地图或全量统计归一化，仍会破坏因果边界 |
 
-值得注意的是，并非所有评测都追求 `train / val / test` 同分布。例如 Argoverse 2 的地图变化检测数据集（Map Change Dataset）刻意在训练集和验证集中**不包含任何真实道路改建样本**（训练仅靠合成几何扰动构造地图失配），把全部真实地图变化留到测试集 [3]。阅读任何榜单前，必须先核对各子集的构造契约。
+并非所有评测都追求 `train / val / test` 同分布。例如 Argoverse 2 的地图变化检测数据集（Map Change Dataset）刻意在训练集和验证集中**不包含任何真实道路改建样本**（训练仅靠合成几何扰动构造地图失配），把全部真实地图变化留到测试集 [3]。阅读任何榜单前，必须先核对各子集的构造契约。
 
 ---
 
@@ -73,8 +71,10 @@ $$\text{DEFF} = 1 + (K - 1)\rho = 1 + 99 \times 0.50 = 50.5, \qquad N_{\text{eff
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** scikit-learn Developers. *Cross-validation: evaluating estimator performance (`GroupKFold`, `TimeSeriesSplit`)*, scikit-learn Official Documentation. https://scikit-learn.org/stable/modules/cross_validation.html （核对组隔离切分与时间自相关序列切分准则。）
 - **[2]** scikit-learn Developers. *Common pitfalls and recommended practices — Data leakage*, scikit-learn Official Documentation. https://scikit-learn.org/stable/common_pitfalls.html （核对预处理跨集拟合与基于测试集做模型选择引发的泛化高估。）
 - **[3]** Argoverse 2. *Map Change Dataset — Data Splits*. https://www.argoverse.org/av2.html （核对训练/验证集不含真实地图变化、仅测试集包含真实变化的非对称任务划分设计。）
+
+关联阅读：[075 场景覆盖](075-scenario-coverage.md) · [081 数据闭环](081-data-loop.md) · [083 4D 自动标注](083-labeling.md) · [主书第 10 章](../book/index.md#chapter-10) · [返回百篇总目录](../catalog.md)

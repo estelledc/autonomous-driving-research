@@ -1,4 +1,4 @@
-# 自动驾驶 077：nuPlan 与 NAVSIM 规划基准——闭环推进源码、Log-Replay 追尾假阳性与 CLS/PDM 计分公式
+# 077 nuPlan 与 NAVSIM 规划基准——闭环推进源码、Log-Replay 追尾假阳性与 CLS/PDM 计分公式
 
 当一篇规划论文汇报“nuPlan 闭环分数提升 3 分”或“NAVSIM PDMS 达到 90.8”时，如果不追到状态更新循环与计分聚合公式，极易产生三类误读：
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 1. `nuPlan` 闭环仿真推进循环与三种评测模式对比
+## 一、`nuPlan` 闭环仿真推进循环与三种评测模式对比
 
 ### 规划器接口与单步五阶段状态推进（`abstract_planner.py` & `simulation.py`）
 
@@ -36,7 +36,7 @@
 
 ---
 
-## 2. Log-Replay 追尾假阳性 vs 响应式 IDM 偏置：不跳步运动学推演
+## 二、Log-Replay 追尾假阳性 vs 响应式 IDM 偏置：不跳步运动学推演
 
 为什么同样一个自车闭环规划器，在“非响应式闭环（Log-Replay）”与“响应式闭环（IDM）”下会暴露出截然相反的失真？
 
@@ -61,7 +61,7 @@
 
 ---
 
-## 3. `nuPlan` 闭环分数（CLS）与 `NAVSIM` PDMS 公式拆解与手算核验
+## 三、`nuPlan` 闭环分数（CLS）与 `NAVSIM` PDMS 公式拆解与手算核验
 
 两套基准都拒绝“拿进度分抵消撞车扣分”的纯加法公式，统一采用**硬门槛乘积惩罚 $\times$ 软指标加权均值**的两级聚合结构。
 
@@ -95,11 +95,12 @@ $$
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **`nuplan-devkit` 固定提交源码与配置**（commit `e9241677997dd86bfc0bcd44817ab04fe631405b`）：
     - [`abstract_planner.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/simulation/planner/abstract_planner.py) 与 [`simulation.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/simulation/simulation.py)（规划输入契约、局部计时范围与五步状态推进循环）；
     - [`tracks_observation.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/simulation/observation/tracks_observation.py) 与 [`idm_agents_observation.yaml`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/config/simulation/observation/idm_agents_observation.yaml)（日志回放 vs IDM 响应参数及行人/路障回放列表）；
     - [`closed_loop_nonreactive_agents_weighted_average.yaml`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/script/config/simulation/metric_aggregator/closed_loop_nonreactive_agents_weighted_average.yaml) 与 [`weighted_average_metric_aggregator.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/aggregator/weighted_average_metric_aggregator.py)（权重 `5/5/4/2` 与四项乘数聚合源码）。
 - **NAVSIM 与 PDM 评分定义**：Daniel Dauner et al., *NAVSIM: Data-Driven Non-Reactive Autonomous Vehicle Simulation and Benchmarking*, NeurIPS 2024, [arXiv:2406.15349](https://arxiv.org/abs/2406.15349)（§3 Eq. 1 PDMS 聚合公式与 4s LQR 非反应式仿真协议）；Daniel Dauner et al., *Parting with Misconceptions about Learning-Based Vehicle Motion Planning (PDM)*, CoRL 2023, [arXiv:2306.07962](https://arxiv.org/abs/2306.07962)。
-- **关联章节**：[十二章导论 · 第十章](../book/index.md#chapter-10) · [071 碰撞指标](071-collision-metrics.md) · [072 TTC 与 RSS](072-ttc.md) · [073 通行效率](073-progress-efficiency.md) · [074 舒适性评分](074-comfort-metrics.md) · [078 Bench2Drive](078-bench2drive.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第十章](../book/index.md#chapter-10) · [071 碰撞指标](071-collision-metrics.md) · [072 TTC 与 RSS](072-ttc.md) · [073 通行效率](073-progress-efficiency.md) · [074 舒适性评分](074-comfort-metrics.md) · [078 Bench2Drive](078-bench2drive.md) · [返回百篇总目录](../catalog.md)

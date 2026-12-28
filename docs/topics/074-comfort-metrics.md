@@ -1,4 +1,4 @@
-# 自动驾驶 074：舒适性评分——数值微分噪声放大、Savitzky–Golay 滤波与全时域严格阈值
+# 074 舒适性评分——数值微分噪声放大、Savitzky–Golay 滤波与全时域严格阈值
 
 同样是从 $36\text{ km/h}$（$10\text{ m/s}$）减速到停止，老司机会用 $1.0\text{ s}$ 渐进踩下踏板把减速度平滑推到 $-2.0\text{ m/s}^2$，乘客几乎不会前倾；新手或粗糙的控制器在 $0.1\text{ s}$ 内一脚跺到底达到同样的 $-2.0\text{ m/s}^2$，乘客立刻会被安全带猛勒一下。
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 六维平顺性物理量：持续载荷与瞬态冲击缺一不可
+## 一、六维平顺性物理量：持续载荷与瞬态冲击缺一不可
 
 人体前庭与躯干对两类机械刺激同时敏感：**持续作用力（加速度过载）**与**力的突变率（Jerk 冲击）**。
 
@@ -19,7 +19,7 @@
 
 ---
 
-## 2. 数值微分的噪声放大定律与 Savitzky–Golay 滤波尺度
+## 二、数值微分的噪声放大定律与 Savitzky–Golay 滤波尺度
 
 实车 IMU 或轮速差分测得的加速度序列不可避免带有高频测量毛刺 $a_{\text{meas}}(t_k) = a_{\text{true}}(t_k) + \varepsilon_k$。一旦直接做一阶前向有限差分 $\hat{j}_k = \frac{a_{\text{meas}}(t_k) - a_{\text{meas}}(t_{k-1})}{\Delta t}$，测量噪声会被极小的时间步长 $\Delta t$ 剧烈放大。
 
@@ -46,7 +46,7 @@ $$
 
 ---
 
-## 3. 锚定 `nuplan-devkit` 源码的三处底层核查细节
+## 三、锚定 `nuplan-devkit` 源码的三处底层核查细节
 
 深入 `ego_is_comfortable.py`、`ego_jerk.py`、`within_bound_metric_base.py` 与 `dynamic_car_state.py`，还有三处只看指标名称绝对猜不到的代码定义：
 
@@ -90,7 +90,7 @@ $$
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **`nuplan-devkit` 固定提交源码**（commit `e9241677997dd86bfc0bcd44817ab04fe631405b`）：
   - [`ego_is_comfortable.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/evaluation_metrics/common/ego_is_comfortable.py)（六类子指标全通过逻辑与）；
@@ -98,4 +98,5 @@ $$
   - [`within_bound_metric_base.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/evaluation_metrics/base/within_bound_metric_base.py)（严格开区间逐点越界判断）；
   - [`ego_jerk.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/planning/metrics/evaluation_metrics/common/ego_jerk.py) 与 [`dynamic_car_state.py`](https://github.com/motional/nuplan-devkit/blob/e9241677997dd86bfc0bcd44817ab04fe631405b/nuplan/common/actor_state/dynamic_car_state.py)（模长导数顺序及几何中心 vs 后轴中心加速度字段差异）。
 - **滤波算子定义**：SciPy Signal Reference, [`scipy.signal.savgol_filter`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.savgol_filter.html)。
-- **关联章节**：[十二章导论 · 第七章](../book/index.md#chapter-07) · [032 惯性测量](032-inertial-measurement.md) · [060 舒适性与可执行性](060-comfort-feasibility.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第七章](../book/index.md#chapter-07) · [032 惯性测量](032-inertial-measurement.md) · [060 舒适性与可执行性](060-comfort-feasibility.md) · [077 nuPlan 与 NAVSIM](077-nuplan.md) · [返回百篇总目录](../catalog.md)

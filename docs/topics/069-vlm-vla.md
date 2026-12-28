@@ -1,4 +1,4 @@
-# 自动驾驶 069：驾驶 VLM 与 VLA——离散动作词元、连续扩散/流匹配头与车端百毫秒时延矛盾
+# 069 驾驶 VLM 与 VLA——离散动作词元、连续扩散/流匹配头与车端百毫秒时延矛盾
 
 当路口出现“交警挥手示意借逆行车道绕过抛锚洒水车”这类长尾场景时，传统封闭类别的 3D 检测框很难表达“交警手势压过双黄线禁令”的开放语义。这推动了预训练**视觉语言模型（VLM）**与**视觉语言动作模型（VLA）**进入自动驾驶。
 
@@ -9,7 +9,7 @@
 
 ---
 
-## 1. 三层接入架构：从离线视频问答、快慢双系统到端到端 VLA
+## 一、三层接入架构：从离线视频问答、快慢双系统到端到端 VLA
 
 阅读任何冠名“驾驶大模型”的工作，第一步不是看参数量，而是查清**模型输出到底交给谁消费**：
 
@@ -33,7 +33,7 @@ flowchart TD
 
 ---
 
-## 2. 核心接口对决：离散动作词元 vs 连续扩散 / 流匹配轨迹头
+## 二、核心接口对决：离散动作词元 vs 连续扩散 / 流匹配轨迹头
 
 在单系统驾驶 VLA 中，如何从语言模型长出连续轨迹，形成了两条截然不同的技术路线：
 
@@ -56,7 +56,7 @@ ReCogDrive（Li et al., ICLR 2026, [arXiv:2506.08052v2](https://arxiv.org/pdf/25
 
 ---
 
-## 3. 车端百毫秒级时延账本：显式 CoT 自回归为什么卡脖子？
+## 三、车端百毫秒级时延账本：显式 CoT 自回归为什么卡脖子？
 
 城市自动驾驶控制环通常要求感知到规划总周期控制在 **$100\text{ ms}$（$10\text{ Hz}$）** 量级以内。把一次 VLA 端到端链路延迟拆成五项相加，就能算清车端部署的真实物理账本：
 
@@ -89,7 +89,7 @@ $$
 
 ---
 
-## 4. 验收边界：别把问答榜单高分当成上路许可
+## 四、验收边界：别把问答榜单高分当成上路许可
 
 评估任何驾驶 VLM/VLA 必须逐层核对五道独立证据，绝不允许跨层冒充：
 
@@ -101,9 +101,10 @@ $$
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **连续扩散动作头 vs 离散文本头实测**：Yongkang Li et al., *ReCogDrive: A Reinforced Cognitive Framework for End-to-End Autonomous Driving*, ICLR 2026, [arXiv:2506.08052v2](https://arxiv.org/pdf/2506.08052v2)（§4.2 隐状态条件 DiT、Table 4 文本自回归 $583.9\text{ ms}$ vs 扩散头 $75.0\text{ ms}$ 同主干消融、Table 10 可选 CoT）；Bencheng Liao et al., *DiffusionDrive: Truncated Diffusion Model for End-to-End Autonomous Driving*, CVPR 2025（锚定高斯截断 2 步扩散）。
 - **快慢双系统与驾驶 VQA 基准**：Xiaoyu Tian et al., *DriveVLM: The Convergence of Autonomous Driving and Large Vision-Language Models*, [arXiv:2402.12289](https://arxiv.org/abs/2402.12289)（DriveVLM-Dual 异步快慢协同）；Chonghao Sima et al., *DriveLM: Driving with Graph Visual Question Answering*, ECCV 2024, [arXiv:2312.14150v3](https://arxiv.org/abs/2312.14150v3)；Wayve, [LingoQA Benchmark](https://github.com/wayveai/LingoQA)。
 - **流匹配 VLA 与词元时延配置**：NVIDIA Research, *Alpamayo-R1*, [arXiv:2511.00088v2](https://arxiv.org/pdf/2511.00088v2)（Table 14 40 词元 + 5 步流匹配约 $99\text{ ms}$ 约束）。
-- **关联章节**：[十二章导论 · 第九章](../book/index.md#chapter-09) · [ReCogDrive 精读](../papers/recogdrive.md) · [FIVE-VLA 精读](../papers/five-vla.md) · [驾驶 VLA 架构演进](../papers/xiaomi-vla.md) · [068 Alpamayo](068-alpamayo.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第九章](../book/index.md#chapter-09) · [ReCogDrive 精读](../papers/recogdrive.md) · [FIVE-VLA 精读](../papers/five-vla.md) · [驾驶 VLA 架构演进](../papers/xiaomi-vla.md) · [068 Alpamayo](068-alpamayo.md) · [返回百篇总目录](../catalog.md)

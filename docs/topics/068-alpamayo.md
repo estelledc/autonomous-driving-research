@@ -1,4 +1,4 @@
-# 自动驾驶 068：Alpamayo-R1——因果链推理、KV 缓存交接与流匹配动作专家
+# 068 Alpamayo-R1——因果链推理、KV 缓存交接与流匹配动作专家
 
 施工锥桶封住了本车道前方，一个视觉语言动作（VLA）模型一边输出文字理由“前方锥桶占道，应向右平顺借道绕行”，一边输出一条未来 $6.4\text{ s}$ 的轨迹。审视这类“边解释边开车”的模型，必须把三个完全独立的问题拆开核验：
 
@@ -10,7 +10,7 @@
 
 ---
 
-## 1. 架构与 KV Cache 交接：文字上下文如何喂给连续动作专家？
+## 一、架构与 KV Cache 交接：文字上下文如何喂给连续动作专家？
 
 先看原论文 Figure 1 的三层垂直分工：底部 `Vision & Text Encoder` 将多相机多时刻视频序列、自车历史轨迹与导航/用户文本编码为紧凑的上下文序列；中部基于互联网与驾驶数据蒸馏的 `Cosmos-Reason` 视觉语言主干自回归生成因果推理词元（CoT Reasoning）与元动作（Meta-Actions）；顶部轻量化**轨迹解码器（Action Expert）**通过条件流匹配一次性生成平滑的连续未来轨迹。
 
@@ -29,7 +29,7 @@
 
 ---
 
-## 2. 条件流匹配（Flow Matching）与运动学动作空间：三个时间轴辨析
+## 二、条件流匹配（Flow Matching）与运动学动作空间：三个时间轴辨析
 
 为什么动作专家不直接回归 64 个孤立的二维散点 $(x_k, y_k)$？直接回归自由散点极易在相邻时刻之间产生横向瞬移或曲率突变，下游底盘根本无法跟踪。
 
@@ -65,7 +65,7 @@ $$
 
 ---
 
-## 3. 因果链（CoC）防泄漏标注与 RL 后训练多目标博弈
+## 三、因果链（CoC）防泄漏标注与 RL 后训练多目标博弈
 
 ### 标注铁律：能用未来确认“做了什么”，绝不能拿未来充当“当时的理由”
 
@@ -88,7 +88,7 @@ Alpamayo-R1 构建了 **Chain-of-Causation（CoC，§4 & Figure 3）** 数据集
 
 ---
 
-## 4. 因果可解释性边界与部署核查红线
+## 四、因果可解释性边界与部署核查红线
 
 阅读和复现 Alpamayo-R1 时，必须守住四条严格的技术边界：
 
@@ -99,8 +99,9 @@ Alpamayo-R1 构建了 **Chain-of-Causation（CoC，§4 & Figure 3）** 数据集
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **Alpamayo-R1 原文**：NVIDIA Research, *Alpamayo-R1*, [arXiv:2511.00088v2](https://arxiv.org/pdf/2511.00088v2)（§3.2.2 加速度—曲率运动学与条件流匹配、§4 CoC 历史观测因果边界、§5.3.2 裁判与一致性解析、pp. 24–25 AlpaSim 闭环终止与 $4\text{ m}$ 剔除规则、Figure 1、Table 9 & Table 14）。
 - **固定提交开源代码与发布说明**：NVlabs/alpamayo commit `11a0e01c13a5622377c45ee37d653351453ec43b`，[`src/alpamayo_r1/models/alpamayo_r1.py`](https://github.com/NVlabs/alpamayo/blob/11a0e01c13a5622377c45ee37d653351453ec43b/src/alpamayo_r1/models/alpamayo_r1.py)（`sample_trajectories_from_data_with_vlm_rollout` KV Cache 裁剪交接与 `action_to_traj`）及 [`README.md`](https://github.com/NVlabs/alpamayo/blob/11a0e01c13a5622377c45ee37d653351453ec43b/README.md)（无 RL 权重与无导航输入限制）。
-- **关联章节**：[十二章导论 · 第九章](../book/index.md#chapter-09) · [063 强化学习与后训练](063-reinforcement-learning.md) · [069 驾驶 VLM 与 VLA](069-vlm-vla.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第九章](../book/index.md#chapter-09) · [063 强化学习与后训练](063-reinforcement-learning.md) · [069 驾驶 VLM 与 VLA](069-vlm-vla.md) · [返回百篇总目录](../catalog.md)

@@ -1,6 +1,4 @@
-# 自动驾驶 089：发布门禁与回归测试——配对场景矩阵、分组退步与证据继承
-
-> 相关专题：[079 安全案例](079-safety-case.md) · [084 数据切分](084-data-splits.md) · [086 车端推理](086-onboard-inference.md) · [088 最小风险策略与降级](088-degradation.md)
+# 089 发布门禁与回归测试——配对场景矩阵、分组退步与证据继承
 
 感知规划模型从 `V1` 升级到 `V2`，在 $1{,}000$ 个闭环测试场景上的总通过率从 $94.5\%$ 涨到了 $96.2\%$，专项优化的“公交站遮挡行人”识别率更是大幅领先。然而版本推送上车后，高速巡航用户却集中投诉立交桥阴影与龙门架下频繁发生幽灵急刹。
 
@@ -76,8 +74,10 @@ Google 机器学习工程准则（*Rules of ML* Rule #5 / #37）反复警示训�
 
 ---
 
-## 参考文献与一手出处
+## 参考来源
 
 - **[1]** Martin Zinkevich. *Rules of Machine Learning: Best Practices for ML Engineering (Rule #5 & Rule #37: Training-Serving Skew)*, Google Developers Guide. https://developers.google.com/machine-learning/guides/rules-of-ml
 - **[2]** Waymo LLC. *Safe to Deploy: How Waymo Evaluates Readiness Across Software Updates, New Regions, and Vehicle Platforms*, Waymo Blog, 2025-06-16. https://waymo.com/blog/2025/06/safe-to-deploy/
 - **[3]** Waymo LLC. *Waymo's Collision Avoidance Testing*, 2022-12-14. https://waymo.com/blog/2022/12/waymos-collision-avoidance-testing/
+
+关联阅读：[079 安全案例](079-safety-case.md) · [084 数据切分](084-data-splits.md) · [086 车端推理](086-onboard-inference.md) · [088 最小风险策略与降级](088-degradation.md) · [返回百篇总目录](../catalog.md)

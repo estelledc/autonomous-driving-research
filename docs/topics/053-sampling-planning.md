@@ -100,5 +100,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第六章 自己应该怎么走：规划是一场有约束的选择](../book/index.md#chapter-06) · [核心术语速查](../glossary.md)
+- **对应导论章节**：[主书第 6 章：运动规划与轨迹优化](../book/index.md#chapter-06) · [核心术语速查](../glossary.md)
 - **上一篇**：[052 搜索规划：状态空间、启发式与代价](052-search-planning.md) · **下一篇**：[054 优化规划：目标、约束与局部最优](054-optimization-planning.md) · [返回百篇总目录](../catalog.md)

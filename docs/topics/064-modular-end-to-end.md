@@ -1,4 +1,4 @@
-# 自动驾驶 064：模块化与端到端——信息接口、多任务监督与梯度路径
+# 064 模块化与端到端——信息接口、多任务监督与梯度路径
 
 谈论自动驾驶系统架构时，“模块化（Modular）”与“端到端（End-to-End, E2E）”常被画成非黑即白的对立图：一边是分立的感知、预测、规划黑盒，另一边是一张神经网络从相机直通方向盘。
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. 第一条线：运行时交接了什么信息？（硬截断 vs 软表征）
+## 一、第一条线：运行时交接了什么信息？（硬截断 vs 软表征）
 
 在传统分立软件栈中，上下游通过**人为定义的结构化协议**通信（如 `3D Bounding Box` 列表、车道中心线折线点、交通灯枚举状态）。这种显式接口语义清晰、易于单独可视化与打断点调试，但代价是在模块交界处施加了**不可逆的信息有损压缩**。
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 2. 第二条线：训练监督加在哪里？（无中间监督 vs 多任务协同）
+## 二、第二条线：训练监督加在哪里？（无中间监督 vs 多任务协同）
 
 设传感器与自车历史输入为 $x$，上游编码器生成场景表示 $z = f_\theta(x)$，下游规划模块结合导航条件 $c$ 输出自车未来轨迹 $\hat{\tau} = g_\phi(z, c)$。围绕中间表征 $z$ 是否引入显式任务监督，端到端架构分化为三种范式：
 
@@ -42,7 +42,7 @@ UniAD 原文 Table 2 在相同 nuScenes 验证集上直接对比了这三种组�
 
 ---
 
-## 3. 第三条线：梯度到底能传到哪里？（冻结、截断与不可微边界）
+## 三、第三条线：梯度到底能传到哪里？（冻结、截断与不可微边界）
 
 这是阅读所有“端到端”论文最核心的技术核验项：**前向计算图连通 $\ne$ 反向传播梯度全连通**。
 
@@ -80,7 +80,7 @@ flowchart LR
 
 ---
 
-## 4. 架构核查清单：读任何“端到端”系统的七个必答题
+## 四、架构核查清单：读任何“端到端”系统的七个必答题
 
 1. **输入端与自车状态**：吃进原始多视角图像/点云，还是真值框？自车速度/加速度是否直通规划头形成开环捷径？
 2. **输出端物理量**：输出未来路点 $\{(x_t, y_t)\}$（车体中心还是后轴中心？时间步多大？）、运动学曲率/加速度序列 $\{(\kappa_t, a_t)\}$，还是底层油门/刹车/方向盘命令？
@@ -92,9 +92,10 @@ flowchart LR
 
 ---
 
-## 参考文献与核验锚点
+## 参考来源
 
 - **DAVE-2**：Mariusz Bojarski et al., *End to End Learning for Self-Driving Cars*, [arXiv:1604.07316v1](https://arxiv.org/pdf/1604.07316v1)（§2, §4 单相机到转向曲率直通回归）。
 - **UniAD 论文与官方训练配置**：Yihan Hu et al., *Planning-oriented Autonomous Driving*, CVPR 2023 Best Paper, [arXiv:2212.10156v2](https://arxiv.org/pdf/2212.10156v2)（Table 1 任务分类对比、Table 2 Naive MTL vs 级联查询消融、Supplementary Fig. 12 规划注意力跨过漏检框恢复目标）；[OpenDriveLab/UniAD](https://github.com/OpenDriveLab/UniAD) Stage 1 / Stage 2 分阶段冻结策略。
 - **PyTorch 计算图截断语义**：PyTorch Documentation, [`torch.Tensor.detach`](https://docs.pytorch.org/docs/2.14/generated/torch.Tensor.detach.html)。
-- **关联章节**：[十二章导论 · 第九章](../book/index.md#chapter-09) · [050 预测规划耦合](050-prediction-planning-coupling.md) · [065 UniAD](065-uniad.md) · [067 VAD](067-vad.md) · [返回百篇总目录](../catalog.md)。
+
+关联阅读：[十二章导论 · 第九章](../book/index.md#chapter-09) · [050 预测规划耦合](050-prediction-planning-coupling.md) · [065 UniAD](065-uniad.md) · [067 VAD](067-vad.md) · [返回百篇总目录](../catalog.md)

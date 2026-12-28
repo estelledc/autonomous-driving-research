@@ -8,7 +8,7 @@
 
 华中科技大学与小米团队合作的 **ReCogDrive**（ICLR 2026，[arXiv:2506.08052v2](https://arxiv.org/abs/2506.08052v2)）把语义认知与连续动作生成彻底解耦：让经过驾驶认知预训练的 VLM **停在隐状态层**，不强制吐文字，而是把内部连续特征当作“认知条件”喂给一个轻量**扩散规划器（Diffusion Planner）**去生成平滑连续轨迹；最后再用 **DiffGRPO** 把整条扩散去噪链建模为马尔可夫决策过程，直接拿 NAVSIM 仿真器的综合评分（PDMS）做强化学习微调。
 
-前置基础可参阅 [基础对读中的 DDPM](../foundations/foundations-to-frontiers.md)、[061 模仿学习](../topics/061-imitation-learning.md)、[063 强化学习](../topics/063-reinforcement-learning.md) 与 [主书第十章](../book/index.md#chapter-10)。
+前置基础可参阅 [主书第九章（扩散双时间轴）](../book/index.md#chapter-09)、[061 模仿学习](../topics/061-imitation-learning.md)、[063 强化学习](../topics/063-reinforcement-learning.md) 与 [主书第十章](../book/index.md#chapter-10)。
 
 ---
 
@@ -57,10 +57,20 @@ DiffGRPO（§4.3，式 7–12）把生成一条轨迹的 $T$ 步去噪序列 $(x
 
     $$\hat{A}_i = \frac{r_i - \mu_r}{\sigma_r + \varepsilon}, \qquad \mu_r = \frac{1}{G}\sum_{j=1}^G r_j,\quad \sigma_r = \sqrt{\frac{1}{G}\sum_{j=1}^G (r_j - \mu_r)^2}$$
 
-    用一组三候选数字直观看它的作用：假设同一路口采出三条绕行轨迹，NAVSIM 评分分别为 $r = [0.20,\, 0.50,\, 0.80]$。则组均值 $\mu_r = 0.50$，总体标准差 $\sigma_r = \sqrt{0.06} \approx 0.245$，算得相对优势 $\hat{A} \approx [-1.225,\, 0,\, +1.225]$。得 $0.80$ 分的轨迹整条去噪链获得正梯度（提高生成概率），得 $0.20$ 分的获得等幅负梯度（压低生成概率），无需额外训练一个庞大的价值评估网络。
 3. **带去噪步折扣与行为克隆系绳的联合损失（式 12）**：
 
     $$\mathcal{L}_{\text{DiffGRPO}}(\theta) = -\frac{1}{G \cdot T}\sum_{i=1}^{G}\sum_{t=1}^{T} \gamma^{t-1} \hat{A}_i \log p_\theta\!\left(x_{t-1}^{(i)} \mid x_t^{(i)}, c\right) - \lambda\,\mathcal{L}_{\text{BC}}(\theta)$$
+
+#### 一维高斯去噪梯度手算：仿真评分如何移动生成分布中心
+
+将上述高维去噪链浓缩为 $T = 1$ 步、一维连续变量 $x \in \mathbb{R}$ 的单位方差高斯策略 $\pi_\mu(x) = \mathcal{N}(\mu, 1^2)$（初始均值 $\mu = 0$）。同一场景下采出 $G = 3$ 个候选 $x = [-1.0,\; 0.0,\; +1.0]$，经仿真器打分得 $r = [0.20,\; 0.50,\; 0.80]$：
+
+1. **组内相对优势**：均值 $\mu_r = 0.50$，总体标准差 $\sigma_r = \sqrt{0.06} \approx 0.244949$，得 $\hat{A} \approx [-1.224745,\; 0.0,\; +1.224745]$（无需训练独立 Critic 网络）。
+2. **连续对数概率密度求导**：一维单位方差高斯的对数密度为 $\ln \pi_\mu(x) = -\frac{1}{2}\ln(2\pi) - \frac{1}{2}(x - \mu)^2$，对均值求导得 $\frac{\partial \ln \pi_\mu(x)}{\partial \mu} = x - \mu$。代入 $\mathcal{L}_{\text{RL}} = -\frac{1}{3}\sum_{i=1}^3 \hat{A}_i \ln \pi_\mu(x_i)$ 在 $\mu = 0$ 处求梯度：
+
+    $$\frac{\partial \mathcal{L}_{\text{RL}}}{\partial \mu} = \frac{1}{3}\sum_{i=1}^3 \hat{A}_i (\mu - x_i) = \frac{(-1.224745)(+1) + 0 + 1.224745(-1)}{3} \approx -0.816497$$
+
+3. **更新与似然变化**：叠加参考策略锚定项 $\lambda_{\text{BC}}\frac{(\mu - 0)^2}{2}$（在 $\mu = 0$ 处梯度为 $0$，偏离后产生拉回恢复力），取学习率 $\eta = 0.1$ 更新得 $\mu' = 0 - 0.1(-0.816497) \approx +0.081650$。更新前后高分样本 $x = +1.0$ 的对数生成密度从 $-1.4189$ 升至 $-1.3406$（被鼓励），低分样本 $x = -1.0$ 从 $-1.4189$ 降至 $-1.5039$（被抑制）。
 
 公式里有三个精巧的工程设计必须看懂：
 - **为什么没有 PPO 常见的 $\text{clip}(\cdot)$ 比率截断？** 因为作者把每个采样批次的策略更新次数设为 $1$（严格在线策略 $\pi_\theta = \pi_{\text{old}}$，重要性采样比率恒为 $1$），省掉了裁剪超参调优。

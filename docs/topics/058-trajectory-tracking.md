@@ -97,5 +97,5 @@ $$
 
 ---
 
-- **对应导论章节**：[第七章 让计划真正发生：控制与实时反馈](../book/index.md#chapter-07) · [核心术语速查](../glossary.md)
+- **对应导论章节**：[主书第 7 章：车辆控制与实时链路](../book/index.md#chapter-07) · [核心术语速查](../glossary.md)
 - **上一篇**：[057 车辆模型：运动学与动力学的边界](057-vehicle-models.md) · **下一篇**：[059 模型预测控制：滚动优化的机制](059-model-predictive-control.md) · [返回百篇总目录](../catalog.md)
